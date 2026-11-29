@@ -1,0 +1,5 @@
+# One batch per line (options for runner/simulate.py). Finished batches are listed in queue.done.
+# 1. Priority: every team includes one of the Pokémon that were rarely or never brought before
+--batch b01 --pairs 300 --seed 1 --focus data/focus.txt
+# 2. The main run: random teams, every Pokémon drawn evenly
+--batch b02 --pairs 4000 --seed 2

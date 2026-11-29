@@ -1,0 +1,58 @@
+diff --git a/fp/data/sets/base.py b/fp/data/sets/base.py
+index 370a470..065e286 100644
+--- a/fp/data/sets/base.py
++++ b/fp/data/sets/base.py
+@@ -35,7 +35,12 @@ def get_sets_file(cache_path: str, remote_url: str) -> dict:
+         logger.info(f"Loaded from cache: {cache_path}")
+         return sets
+ 
+-    r = requests.get(remote_url)
++    try:
++        r = requests.get(remote_url, timeout=30)
++    except requests.RequestException as e:
++        # unreachable (offline, or a blocked host): carry on without this dataset, and don't cache the miss
++        logger.warning(f"Could not reach {remote_url}: {e}")
++        return {}
+     if r.status_code == 200:
+         sets = r.json()
+     else:
+diff --git a/fp/modes/base.py b/fp/modes/base.py
+index 3d2c4dc..074bd2a 100644
+--- a/fp/modes/base.py
++++ b/fp/modes/base.py
+@@ -71,14 +71,16 @@ class BattleMode:
+         if battle.mode.name == BattleType.BSS and battle.team_preview:
+             to_mega = mega_formes_to_select_from
+         else:
++            # a Mega with no usage data has no count: give it a tiny weight instead of failing
+             to_mega = random.choices(
+                 mega_formes_to_select_from,
+-                weights=[i[2] for i in mega_formes_to_select_from],
++                weights=[(i[2] or 0) + 1e-6 for i in mega_formes_to_select_from],
+             )
+ 
+         mega_applied = {}
+         for selected_mega, (mega_pkmn_name, mega_item), count in to_mega:
+             # if a pokemon can mega-evolve into multiple formes, only get the most likely one
++            count = count or 0
+             if mega_applied.get(selected_mega, -1) > count:
+                 continue
+ 
+diff --git a/fp/websocket_client.py b/fp/websocket_client.py
+index d49b726..df556c8 100644
+--- a/fp/websocket_client.py
++++ b/fp/websocket_client.py
+@@ -92,6 +92,13 @@ class PSWebsocketClient:
+ 
+         guest_login = self.password is None
+ 
++        # local server started with --no-security: no assertion needed, skip the login server
++        if any(h in self.address for h in ("localhost", "127.0.0.1")):
++            await self.send_message("", ["/trn " + self.username + ",0,"])
++            await asyncio.sleep(1)
++            logger.info("Logged in to local server")
++            return self.username
++
+         if guest_login:
+             response = requests.post(
+                 self.login_uri,

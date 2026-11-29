@@ -1,0 +1,578 @@
+<title>BSS Synergy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a scouting ledger — sticky tab rail, one working panel at a time, tables as the primary instrument. */
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#15212c; --ink-2:#4a5866; --ink-3:#7b8894; --line:#dde2e7; --line-2:#c9d1d8;
+  --accent:#d2452c; --accent-soft:#fbe7e2; --good:#1b8a66; --good-soft:#dff2ea; --bad:#c23b3b; --bad-soft:#f8e3e3; --mid:#b9c1c9;
+  --bar:#2a78d6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --panel:#18212a; --ink:#e9eef2; --ink-2:#b2bec8; --ink-3:#83909c; --line:#26313b; --line-2:#34414d;
+  --accent:#f0694f; --accent-soft:#3a2420; --good:#3cc596; --good-soft:#15342a; --bad:#ec6a6a; --bad-soft:#3a1f22; --mid:#56636f; --bar:#3987e5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --panel:#18212a; --ink:#e9eef2; --ink-2:#b2bec8; --ink-3:#83909c; --line:#26313b; --line-2:#34414d;
+  --accent:#f0694f; --accent-soft:#3a2420; --good:#3cc596; --good-soft:#15342a; --bad:#ec6a6a; --bad-soft:#3a1f22; --mid:#56636f; --bar:#3987e5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-inline:16px;padding-block:0 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{padding-block:28px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:800 clamp(28px,4.4vw,44px)/1.02 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.sub{color:var(--ink-2);margin:6px 0 0;max-width:62ch}
+.fmt{font:500 12px/1.4 var(--mono);color:var(--ink-3);text-align:right}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line-2);display:flex;gap:2px;overflow-x:auto;margin-bottom:22px}
+nav.tabs button{font:600 14px var(--body);color:var(--ink-2);background:none;border:0;padding:12px 14px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font:700 22px/1.2 var(--display);margin:0 0 4px;letter-spacing:-.01em}
+h3{font:700 16px/1.3 var(--display);margin:0 0 10px}
+.lede{color:var(--ink-2);margin:0 0 18px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpi b{display:block;font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--ink-2);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.note{font-size:13px;color:var(--ink-3);margin:8px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.controls label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+input[type=search],select,input[type=number]{font:14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:6px;padding:7px 10px;min-width:0}
+input[type=search]{width:220px;max-width:100%}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);position:sticky;top:0;background:var(--panel);cursor:pointer;user-select:none}
+th.sorted{color:var(--ink)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--bg)}
+.mon{font-weight:600;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;background:none;border:0;padding:0;font-size:inherit;font-family:inherit}
+.mon:hover{text-decoration-color:var(--accent)}
+.types{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
+.t{display:inline-block;font:600 10px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;padding:3px 5px;border-radius:3px;color:#fff}
+.wrbar{position:relative;display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;margin-left:8px}
+.wrbar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px}
+.wrbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-3)}
+.pill{display:inline-block;font:600 12px var(--mono);padding:2px 7px;border-radius:10px}
+.pos{background:var(--good-soft);color:var(--good)} .neg{background:var(--bad-soft);color:var(--bad)} .neu{background:var(--line);color:var(--ink-2)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink-3);font:11px var(--mono)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--mono);padding:6px 8px;border-radius:5px;z-index:20}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;padding:4px 6px 4px 10px;font-weight:600;font-size:13px}
+.chip button{border:0;background:var(--line);color:var(--ink-2);border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
+.matrix td{text-align:center;font:500 13px var(--mono);min-width:64px}
+.matrix th{cursor:default;text-transform:none;letter-spacing:0;font-size:12px;white-space:normal;min-width:64px}
+.setcard{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}
+.setcard pre{font:13px/1.55 var(--mono);margin:0;white-space:pre-wrap;color:var(--ink)}
+.setcard .nm{font:600 12px var(--body);color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.log{font:12.5px/1.6 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:520px;overflow:auto;white-space:pre-wrap}
+.log .turn{color:var(--accent);font-weight:600}
+.log .faint{color:var(--bad);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:600 13px var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.method p,.method li{max-width:72ch;color:var(--ink-2)}
+.method h3{margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+:root{--pos:var(--good);--neg:var(--bad);--grid:var(--line)}
+.up{color:var(--good)} .down{color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+.row:last-child{border-bottom:0}
+.sc{font:500 13px var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.team{display:flex;flex-wrap:wrap;gap:4px}
+.team span{font-size:12.5px;border:1px solid var(--line-2);border-radius:4px;padding:1px 6px;background:var(--bg);color:var(--ink)}
+.team span.b{border-color:var(--accent);background:var(--accent-soft)}
+.chart text.l{fill:var(--ink-2);font:12px var(--body)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:18px}
+.verdict p{margin:0 0 8px;max-width:78ch;color:var(--ink-2)} .verdict p:last-child{margin:0}
+.bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:4px 0 12px}
+.bd div{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg)}
+.bd b{display:block;font:700 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.bd span{font-size:12.5px;color:var(--ink-2)}
+.bd .tot{background:var(--panel);border-color:var(--line-2)}
+.loading{color:var(--ink-3);font-size:13px}
+.controls label{min-width:0;max-width:100%}
+select{max-width:100%;min-width:0}
+#bsel{width:100%}
+.muted{color:var(--ink-3);font-style:italic}
+.warn{background:var(--accent-soft);border:1px solid var(--line-2);border-radius:8px;padding:12px 14px;margin:0 0 14px;max-width:78ch;color:var(--ink-2);font-size:14px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>BSS Synergy <span>Lab</span></h1>
+    <p class="sub">Every Pokémon in Pokémon Champions, in random six-Pokémon teams with three brought to each battle after team preview. A Mega Stone is part of a Pokémon's set: it only becomes its Mega when it Mega Evolves in battle. Every battle is played by Foul Play, the open-source Showdown AI, on both sides. Use it to find which Pokémon win, and which teams fit together.</p>
+  </div>
+  <div class="fmt" id="fmt"></div>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="pokemon">Pokémon</button>
+  <button role="tab" data-tab="synergy">Team synergy</button>
+  <button role="tab" data-tab="checker">Team checker</button>
+  <button role="tab" data-tab="scout">Scout a Pokémon</button>
+  <button role="tab" data-tab="battles">Battle logs</button>
+  <button role="tab" data-tab="method">Method</button>
+</nav>
+
+<section id="overview" role="tabpanel"></section>
+<section id="pokemon" role="tabpanel" hidden></section>
+<section id="synergy" role="tabpanel" hidden></section>
+<section id="checker" role="tabpanel" hidden></section>
+<section id="scout" role="tabpanel" hidden></section>
+<section id="battles" role="tabpanel" hidden></section>
+<section id="method" role="tabpanel" hidden></section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+/*FEAT*/
+
+const D = /*DATA*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const sgn = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d);   // fraction -> signed points
+const pts = (x, d = 1) => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(d);  // already in points
+const upDown = x => x > 0.05 ? 'up' : x < -0.05 ? 'down' : '';
+const TYPE = {Normal:'#9a9a78',Fire:'#e0712c',Water:'#4f7fe6',Electric:'#d6a700',Grass:'#5e9e3a',Ice:'#5fb7b3',Fighting:'#b0302a',Poison:'#94409a',Ground:'#c29c4a',Flying:'#8a78d8',Psychic:'#e5487a',Bug:'#8e9b1a',Rock:'#a38f36',Ghost:'#6a5591',Dragon:'#6337e8',Dark:'#6b5647',Steel:'#8f8fae',Fairy:'#d0689a'};
+const P = Object.fromEntries(D.pokemon.map(p => [p.name, p]));
+const PI = Object.fromEntries(D.pokemon.map((p, i) => [p.name, i]));
+const names = D.pokemon.map(p => p.name).sort();
+const MU = {};
+D.matchups.forEach(r => { MU[D.pokemon[r[0]].name + '|' + D.pokemon[r[1]].name] = [r[2], r[3]]; });
+const typeChips = n => `<span class="types">${(D.sets[n]?.types || []).map(t => `<span class="t" style="background:${TYPE[t]}">${t}</span>`).join('')}</span>`;
+const monBtn = n => `<button class="mon" data-scout="${esc(n)}">${esc(n)}</button>`;
+const ptsPill = s => `<span class="pill ${s > 0.5 ? 'pos' : s < -0.5 ? 'neg' : 'neu'}">${pts(s)}</span>`;
+// a Pokémon Foul Play almost never brings: its team's record is mostly its teammates', not its own
+const thin = p => p.pickRate < 0.05;
+const wrCell = w => `${pct(w)}<span class="wrbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, w * 100))}%"></i></span>`;
+const teamRange = () => { const v = D.pokemon.map(p => p.team).sort((a, b) => a - b), q = x => v[Math.floor(x * (v.length - 1))]; return q(0.05) === q(0.95) ? `${q(0.5)}` : `${q(0.05).toLocaleString()} to ${q(0.95).toLocaleString()}`; };
+const options = (sel) => names.map(n => `<option${n === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
+
+$('#fmt').innerHTML = `${D.battles.toLocaleString()} Foul Play battles · ${D.pokemonCount} Pokémon<br>${esc(D.format)}`;
+
+// ---------- team scoring (the fitted model, run in the browser)
+// A team member is {n: species, f: option}: option 0 is its normal sets, the others hold a Mega Stone.
+// Team features use every member's normal form, as at team preview; the Mega only happens in battle.
+const C = D.checker, FN = C.featureNames;
+const FORM = {};
+names.forEach(n => D.sets[n].forms.forEach((o, f) => { FORM[o.entry] = {n, f}; }));
+const optLabel = m => D.sets[m.n].forms[m.f].mega ? D.sets[m.n].forms[m.f].label : '';
+function scoreTeam(team) {
+  // win-rate points against an average team: solo strength, raw power and team fit
+  const f = teamFeatures(team.map(m => D.sets[m.n].forms[m.f].a), D.chart);
+  const z = FN.map((k, j) => (f[k] - C.mu[j]) / C.sd[j]);
+  let fit = 0, raw = 0, solo = -C.meanTeamSolo;
+  C.fitIdx.forEach((j, k) => { fit += C.w[k] * z[j]; });
+  C.ctrl.forEach((j, k) => { raw += C.c[k] * z[j]; });
+  team.forEach(m => { solo += C.solo[PI[m.n]] || 0; });
+  return {fit: 25 * fit, raw: 25 * raw, solo: 25 * solo, total: 25 * (fit + raw + solo), f, z};
+}
+// common random fillers: the same random draws for every candidate, so comparisons are fair and stable
+let seed = 1234567;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const species = n => n.split('-')[0];
+const clash = (a, b) => species(a.n) === species(b.n);
+const FILL = Array.from({length: 48}, () => {
+  const out = [];
+  while (out.length < 12) { const n = names[Math.floor(rnd() * names.length)], m = {n, f: Math.floor(rnd() * D.sets[n].forms.length)}; if (!out.some(x => clash(x, m))) out.push(m); }
+  return out;
+});
+function completions(team, k = FILL.length) {
+  return FILL.slice(0, k).map(r => { const t = [...team]; for (const m of r) { if (t.length >= 6) break; if (!t.some(x => clash(x, m))) t.push(m); } return t; });
+}
+function expected(team, k) {
+  if (team.length >= 6) return scoreTeam(team.slice(0, 6));
+  const cs = completions(team, k).map(scoreTeam), m = key => cs.reduce((a, s) => a + s[key], 0) / cs.length;
+  return {fit: m('fit'), raw: m('raw'), solo: m('solo'), total: m('total')};
+}
+const allOptions = () => names.flatMap(n => D.sets[n].forms.map((_, f) => ({n, f})));
+
+// ---------- tabs
+function show(tab) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelectorAll('section[role=tabpanel]').forEach(s => s.hidden = s.id !== tab);
+  if (tab === 'checker' && !checkerDrawn) renderChecker();
+  if (tab === 'scout' && !scoutDrawn) renderScout();
+  try { localStorage.setItem('tab', tab); } catch {}
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-scout]'); if (b) { scoutSel = b.dataset.scout; renderScout(); show('scout'); window.scrollTo({top: 0}); } });
+
+// ---------- tooltip
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.hidden = true; return; }
+  tip.hidden = false; tip.textContent = t.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - 300) + 'px'; tip.style.top = e.clientY + 12 + 'px';
+});
+
+// ---------- sortable table helper
+function table(el, cols, rows, {sortKey, desc = true, limit = 400} = {}) {
+  let key = sortKey, d = desc;
+  function draw() {
+    const r = [...rows].sort((a, b) => { const x = a[key] ?? -1e9, y = b[key] ?? -1e9; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (d ? -1 : 1); }).slice(0, limit);
+    el.innerHTML = `<div class="tbl"><table><thead><tr>${cols.map(c => `<th class="${c.num ? 'num' : ''} ${c.key === key ? 'sorted' : ''}" data-k="${c.key}" scope="col"${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}>${c.label}${c.key === key ? (d ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
+      <tbody>${r.map(row => `<tr>${cols.map(c => `<td class="${c.num ? 'num' : ''}">${c.fmt ? c.fmt(row[c.key], row) : esc(row[c.key])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">No rows match these filters.</td></tr>`}</tbody></table></div>`;
+    el.querySelectorAll('th').forEach(th => th.onclick = () => { if (key === th.dataset.k) d = !d; else { key = th.dataset.k; d = true; } draw(); });
+  }
+  draw();
+}
+
+// ---------- charts
+function niceStep(max) { const r = max / 4, p = 10 ** Math.floor(Math.log10(r)), m = r / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
+function histogram(values, labels, {h = 180, fmtTip}) {
+  const W = 520, pad = {l: 40, r: 8, t: 10, b: 28}, iw = W - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const max = Math.max(...values, 1), step = niceStep(max), top = Math.ceil(max / step) * step;
+  const bw = iw / values.length;
+  let s = `<svg viewBox="0 0 ${W} ${h}" role="img">`;
+  for (let v = 0; v <= top; v += step) { const y = pad.t + ih - v / top * ih; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="var(--line)" /><text x="${pad.l - 6}" y="${y + 4}" text-anchor="end">${v >= 1000 ? (v / 1000) + 'k' : v}</text>`; }
+  values.forEach((v, i) => {
+    const bh = v / top * ih, x = pad.l + i * bw + 1, y = pad.t + ih - bh;
+    s += `<path d="M${x},${pad.t + ih} v${-Math.max(0, bh - 3)} q0,-3 3,-3 h${Math.max(0, bw - 8)} q3,0 3,3 v${Math.max(0, bh - 3)} z" fill="var(--bar)" data-tip="${esc(fmtTip(i, v))}"/>`;
+    if (labels[i] != null) s += `<text x="${x + (bw - 2) / 2}" y="${h - 10}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return s + `<line x1="${pad.l}" x2="${W - pad.r}" y1="${pad.t + ih}" y2="${pad.t + ih}" stroke="var(--ink-3)" /></svg>`;
+}
+function hbars(rows, o) {
+  const W = o.W || 640, L = o.left || 190, R = 24, rh = 24, T = 22, H = T + rows.length * rh + 26;
+  const lim = o.lim || Math.max(...rows.map(r => Math.abs(r.v) + 1.96 * (r.se || 0)), 1);
+  const x = v => L + (v + lim) / (2 * lim) * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+  const step = lim > 20 ? 10 : lim > 8 ? 5 : lim > 3 ? 2 : 1;
+  for (let v = -Math.floor(lim / step) * step; v <= lim; v += step)
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 6}" y2="${H - 22}" stroke="${v === 0 ? 'var(--ink-3)' : 'var(--grid)'}"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle">${v > 0 ? '+' : ''}${v}</text>`;
+  rows.forEach((r, i) => {
+    const y = T + i * rh, a = Math.min(x(0), x(r.v)), w = Math.abs(x(r.v) - x(0));
+    s += `<g data-tip="${esc(r.tip)}"><rect x="0" y="${y - 2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="${L - 8}" y="${y + 13}" text-anchor="end" class="l">${esc(r.label)}</text>
+      <rect x="${a}" y="${y + 3}" width="${Math.max(w, 1)}" height="12" rx="2" fill="${r.v >= 0 ? 'var(--pos)' : 'var(--neg)'}"/>`;
+    if (r.se) s += `<line x1="${x(r.v - 1.96 * r.se)}" x2="${x(r.v + 1.96 * r.se)}" y1="${y + 9}" y2="${y + 9}" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="${x(r.v - 1.96 * r.se)}" x2="${x(r.v - 1.96 * r.se)}" y1="${y + 5}" y2="${y + 13}" stroke="var(--ink)"/>
+      <line x1="${x(r.v + 1.96 * r.se)}" x2="${x(r.v + 1.96 * r.se)}" y1="${y + 5}" y2="${y + 13}" stroke="var(--ink)"/>`;
+    s += `</g>`;
+  });
+  return s + '</svg>';
+}
+function quintChart(c) {
+  const W = 300, H = 210, L = 38, R = 8, T = 14, B = 34, lo = 0.35, hi = 0.65;
+  const y = v => T + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - T - B);
+  const x = i => L + (i + 0.5) / 5 * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.label)}">`;
+  for (const v of [0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65])
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0.5 ? 'var(--ink-3)' : 'var(--grid)'}"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  c.bins.forEach((b, i) => {
+    const t = `${['Lowest','Low','Middle','High','Highest'][i]} fifth: ${pct(b.winRate)} won (${pct(b.ciLo)} to ${pct(b.ciHi)}), ${b.n} battles`;
+    s += `<g data-tip="${esc(t)}"><rect x="${x(i) - 26}" y="${T}" width="52" height="${H - T - B}" fill="transparent"/>
+      <line x1="${x(i)}" x2="${x(i)}" y1="${y(b.ciHi)}" y2="${y(b.ciLo)}" stroke="var(--ink)" stroke-width="1.5"/>
+      <circle cx="${x(i)}" cy="${y(b.winRate)}" r="5" fill="${b.winRate >= 0.5 ? 'var(--pos)' : 'var(--neg)'}" stroke="var(--panel)" stroke-width="2"/></g>
+      <text x="${x(i)}" y="${H - 18}" text-anchor="middle">${i + 1}</text>`;
+  });
+  return s + `<text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">lowest → highest fifth of teams</text></svg>`;
+}
+
+// ---------- overview
+function verdictText() {
+  const m = Object.fromEntries(D.models.map(x => [x.model, x]));
+  const z = x => (x.se ?? x.gainSe) ? x.gain / (x.se ?? x.gainSe) : 0;
+  const word = zz => zz >= 2.5 ? 'clearly' : zz >= 1.5 ? 'probably' : zz >= 0.7 ? 'possibly' : 'not detectably';
+  const fr = D.fitOverRaw;
+  const top = D.features.slice().sort((a, b) => Math.abs(b.effect / b.se) - Math.abs(a.effect / a.se))[0];
+  return `<p><b>Team fit</b>, meaning how the six are put together, ${word(z(m.fit))} predicts who wins in battles the model has not seen.</p>
+  <p>Raw power (average base stats) predicts about as well. Added on top of raw power, team fit ${z(fr) >= 2 ? 'gives a real but small extra gain' : 'is not yet distinguishable from zero'}.</p>
+  <p>The strongest single pattern is <b>${esc(top.label.toLowerCase())}</b>, at ${pts(top.effect)} win-rate points for a team one step above average. ${D.battles.toLocaleString()} battles is still a small sample for ${D.pokemonCount} Pokémon, so read everything here as a first look.</p>`;
+}
+function renderOverview() {
+  const minN = Math.max(30, Math.round(D.battles * 0.006));
+  const ranked = D.pokemon.filter(p => p.brought >= minN).sort((a, b) => b.winRate - a.winRate);
+  const byTeam = D.pokemon.filter(p => !thin(p)).sort((a, b) => b.teamWinRate - a.teamWinRate);
+  const fitTop = D.pokemon.filter(p => p.fit != null).sort((a, b) => b.fit - a.fit).slice(0, 8);
+  const feats = D.features.slice().sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect)).slice(0, 6);
+  $('#overview').innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><b>${D.battles.toLocaleString()}</b><span>battles played by Foul Play</span></div>
+    <div class="kpi"><b>${D.avgTurns.toFixed(1)}</b><span>average turns per battle</span></div>
+    <div class="kpi"><b>${pct(D.closeShare, 0)}</b><span>close games (winner kept under 20% of total HP)</span></div>
+    <div class="kpi"><b>${pct(D.sweepShare, 0)}</b><span>flawless wins (winner lost no HP at all)</span></div>
+  </div>
+  <div class="verdict"><h3>Does team synergy exist?</h3>${verdictText()}</div>
+  <div class="grid2">
+    <div class="card chart"><h3>How close were the battles?</h3>
+      ${histogram(D.marginHist, D.marginHist.map((_, i) => i % 2 === 0 ? (i * 10) + '%' : null), {fmtTip: (i, v) => `${i * 10}–${i * 10 + 10}% HP left: ${v.toLocaleString()} battles`})}
+      <p class="note">Winner's remaining HP across its three Pokémon, as a share of the maximum. Left means a narrow win, right means a stomp.</p></div>
+    <div class="card chart"><h3>Battle length</h3>
+      ${histogram(D.turnHist, D.turnHist.map((_, i) => (i + 1) % 5 === 0 ? (i + 1 === 30 ? '30+' : i + 1) : null), {fmtTip: (i, v) => `${i + 1 === 30 ? '30+' : i + 1} turns: ${v.toLocaleString()} battles`})}
+      <p class="note">Turns until one side has no Pokémon left.</p></div>
+    <div class="card"><h3>Highest team win rate</h3>
+      <ul class="list">${byTeam.slice(0, 10).map(p => `<li><span>${monBtn(p.name)}${typeChips(p.name)}</span><span class="num" data-tip="Its team won ${pct(p.teamWinRate)} of ${p.team} battles">${wrCell(p.teamWinRate)}</span></li>`).join('')}</ul>
+      <p class="note">How often a team with it on the six won. Every Pokémon is on ${teamRange()} teams, so this is a fair comparison. Pokémon that Foul Play almost never brings (under 5% pick rate) are left out, because the team's record is not theirs.</p></div>
+    <div class="card"><h3>What makes a team win</h3>
+      <ul class="list">${feats.map(f => `<li><span data-tip="${esc(f.desc)}">${esc(f.label)}</span><span>${ptsPill(f.effect)}</span></li>`).join('')}</ul>
+      <p class="note">Win-rate points for a team one step (one standard deviation) above average on that feature. Details on the Team synergy tab.</p></div>
+    <div class="card"><h3>Best team fit</h3>
+      <ul class="list">${fitTop.map(p => `<li><span>${monBtn(p.name)}${typeChips(p.name)}</span><span>${ptsPill(p.fit)}</span></li>`).join('')}</ul>
+      <p class="note">How much each one improves the team around it, in win-rate points, averaged over ${D.randomTeams.toLocaleString()} random teams.</p></div>
+    <div class="card"><h3>Best Mega Evolutions</h3>
+      <ul class="list">${D.pokemon.filter(p => p.megaGames >= 15).sort((a, b) => b.megaWins / b.megaGames - a.megaWins / a.megaGames).slice(0, 8).map(p => `<li><span>${monBtn(p.name)}${typeChips(p.name)}</span><span class="num" data-tip="Won ${p.megaWins} of ${p.megaGames} battles where it Mega Evolved">${wrCell(p.megaWins / p.megaGames)}</span></li>`).join('')}</ul>
+      <p class="note">Win rate in the battles where it Mega Evolved, 15 or more. A Pokémon only becomes its Mega in battle, when it holds its Mega Stone and Mega Evolves.</p></div>
+  </div>`;
+}
+
+// ---------- pokemon table
+function unusedNote() {
+  const u = D.pokemon.filter(p => thin(p)).sort((a, b) => a.pickRate - b.pickRate || a.name.localeCompare(b.name));
+  if (!u.length) return '';
+  const weak = u.filter(p => p.atk <= 1);
+  return `<div class="warn"><b>${u.length} Pokémon are almost never brought</b> (under 5% pick rate): ${u.map(p => `${esc(p.name)} (${p.brought})`).join(', ')}.${weak.length ? ` ${weak.length === u.length ? 'All' : weak.length} of them have a set with ${weak.length === u.length ? 'at most one' : 'one or no'} attacking move, because the ladder statistics for them list mostly support moves. Foul Play leaves such a Pokémon on the bench, so this is a limit of the set, not a verdict on the species.` : ''} Their Team win % is marked † because it is mostly their teammates' record. Number in brackets: times brought out of about ${Math.round(D.pokemon.reduce((s, p) => s + p.team, 0) / D.pokemon.length)} battles.</div>`;
+}
+function renderPokemon() {
+  const el = $('#pokemon');
+  el.innerHTML = `<h2>Every Pokémon</h2><p class="lede">Every Pokémon is put on about the same number of teams (${teamRange()} battles each), so they are compared on equal battle counts. Team win % is how often its team won, whether or not it was brought. Win % when brought counts only the battles Foul Play chose to bring it to, so a Pokémon Foul Play usually leaves on the bench (a low pick rate) has few battles there. Pick rate is itself a signal: a low one means Foul Play rarely thought it was among the best three. Solo power and team fit come from the team synergy model and use every team it was on, so they are fairer than win rate for Pokémon that are rarely picked. Both are in win-rate points against an average opponent.</p>
+  <div class="controls"><label for="pq">Search <input type="search" id="pq" placeholder="Name or type"></label>
+  <label for="pmin">Min. times brought <input type="number" id="pmin" value="0" min="0" step="5" style="width:90px"></label>
+  <label><input type="checkbox" id="pmega"> Can Mega Evolve</label></div>${unusedNote()}<div id="ptbl"></div>`;
+  const cols = [
+    {key: 'name', label: 'Pokémon', fmt: (v) => monBtn(v) + typeChips(v)},
+    {key: 'teamWinRate', label: 'Team win %', num: true, tip: 'How often a team with it on the six won, whether it was brought or not. Marked † when it was brought in under 5% of those battles: then it is mostly its teammates\' record.', fmt: (v, r) => thin(r) ? `<span class="muted" data-tip="Brought in only ${r.brought} of its ${r.team} battles, so this is mostly its teammates' record">${pct(v)} †</span>` : wrCell(v)},
+    {key: 'team', label: 'Teams', num: true, tip: 'Battles it was on the six for'},
+    {key: 'winRate', label: 'Win % when brought', num: true, tip: 'Only battles Foul Play chose to bring it to', fmt: (v, r) => r.brought ? `<span data-tip="95% lower bound ${pct(r.winRateLo, 0)}">${pct(v, 1)}</span>` : '<span class="muted" data-tip="Never brought, so there is nothing to measure">never brought</span>'},
+    {key: 'wins', label: 'W', num: true}, {key: 'losses', label: 'L', num: true},
+    {key: 'brought', label: 'Brought', num: true},
+    {key: 'pickRate', label: 'Pick rate', num: true, fmt: v => pct(v, 0)},
+    {key: 'atk', label: 'Attack moves', num: true, tip: 'Most attacking moves in any of its sets. Foul Play almost never brings a Pokémon with fewer than two.', fmt: v => v <= 1 ? `<span class="down">${v}</span>` : v},
+    {key: 'solo', label: 'Solo power', num: true, tip: 'What it adds on its own, in win-rate points', fmt: (v, r) => v == null ? '–' : `<span class="${upDown(v)}" data-tip="95% range ${pts(v - 1.96 * r.soloSe)} to ${pts(v + 1.96 * r.soloSe)}">${pts(v)}</span>`},
+    {key: 'fit', label: 'Team fit', num: true, tip: 'How much it improves the team around it, in win-rate points', fmt: (v, r) => v == null ? '–' : `<span class="${upDown(v)}" data-tip="95% range ${pts(v - 1.96 * r.fitSe)} to ${pts(v + 1.96 * r.fitSe)}">${pts(v)}</span>`},
+    {key: 'avgMargin', label: 'Avg margin', num: true, fmt: v => sgn(v)},
+    {key: 'leadRate', label: 'Lead %', num: true, fmt: v => pct(v, 0)},
+    {key: 'closeGames', label: 'Close games', num: true, fmt: (v, r) => v ? `${r.closeWins}/${v}` : '0'},
+    {key: 'stoneRate', label: 'Held Mega Stone', num: true, tip: 'Share of its battles in which it held its Mega Stone', fmt: (v, r) => D.sets[r.name]?.hasStone ? pct(v, 0) : '—'},
+    {key: 'megaRate', label: 'Mega Evolved', num: true, tip: 'Share of its battles in which it Mega Evolved', fmt: (v, r) => D.sets[r.name]?.hasStone ? pct(v, 0) : '—'},
+    {key: 'source', label: 'Set source'},
+  ];
+  const draw = () => {
+    const q = $('#pq').value.trim().toLowerCase(), mn = +$('#pmin').value || 0;
+    const rows = D.pokemon.filter(p => p.brought >= mn && (!$('#pmega').checked || D.sets[p.name]?.hasStone) && (!q || p.name.toLowerCase().includes(q) || (D.sets[p.name]?.types || []).some(t => t.toLowerCase() === q)));
+    table($('#ptbl'), cols, rows, {sortKey: 'teamWinRate'});
+  };
+  $('#pq').oninput = draw; $('#pmin').oninput = draw; $('#pmega').onchange = draw; draw();
+}
+
+// ---------- team synergy
+function renderSynergy() {
+  const F = D.features.slice().sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+  const teamLine = t => `<div class="team">${(t.forms || t.team).map((e, i) => { const m = FORM[e]; return `<span>${esc(t.team[i])}${m && optLabel(m) ? ' @ ' + esc(optLabel(m)) : ''}</span>`; }).join('')}</div>`;
+  $('#synergy').innerHTML = `
+  <h2>Team synergy</h2>
+  <p class="lede">Team synergy looks at the whole six instead of pairs: shared weaknesses, coverage, speed, hazards and removal, recovery, setup, status, pivots and the physical/special mix. The weights come from the Foul Play battles. Raw power (average base stats and bulk) is measured separately, so the team fit score is about how the six fit together and not how strong they are.</p>
+  <div class="card chart" style="margin-bottom:18px"><h3>Do teams with a better fit win more?</h3>
+  <div class="grid3">${D.calibration.map(c => `<div><div style="font:600 13px var(--body);margin-bottom:4px">${esc(c.label)}</div>${quintChart(c)}</div>`).join('')}</div>
+  <p class="note">Battles are split into fifths by each score. Each battle's score comes from a model that never saw that battle's teams. If a score matters, the dots rise from left to right. Lines are 95% ranges.</p></div>
+  <div class="grid2">
+  <div class="card chart"><h3>What the model weighs</h3>
+  ${hbars(F.map(f => ({label: f.label, v: f.effect, se: f.se, tip: `${f.label}: ${pts(f.effect, 2)} win-rate points per step above average (${f.desc}). Average team: ${f.mean}.`})), {aria: 'Effect of each team feature', left: 190})}
+  <p class="note">Win-rate points against an average opponent for a team one step (one standard deviation) above average on that feature, with everything else held fixed. Most ranges still cross zero at this sample size. The weakness features overlap, so read them together. For comparison, raw power: ${D.controls.map(c => `${esc(c.label.toLowerCase())} ${pts(c.effect)}`).join(', ')}.</p></div>
+  <div class="card chart"><h3>How much each score predicts</h3>
+  ${hbars(D.models.filter(m => m.model !== 'seat').map(m => ({label: m.label, v: m.gain * 1000, se: m.gainSe * 1000, tip: `${m.label}: ${(m.gain * 1000).toFixed(1)} thousandths of log-loss per battle better than a coin flip, on battles it had not seen`})).concat([{label: 'Team fit on top of raw stats', v: D.fitOverRaw.gain * 1000, se: D.fitOverRaw.se * 1000, tip: 'What team fit adds once raw stats are known'}]), {aria: 'Prediction gain by model', left: 175, W: 520})}
+  <p class="note">Bigger bars predict results better, measured on battles each model never saw. A bar whose line crosses zero is not distinguishable from nothing yet.</p></div>
+  <div class="card"><h3>Best-fitting random teams</h3>${D.bestTeams.slice(0, 6).map(t => `<div class="row"><div style="min-width:0">${teamLine(t)}</div><span class="sc up">${pts(t.score)}</span></div>`).join('')}
+  <p class="note">Highest team fit scores out of ${D.randomTeams.toLocaleString()} random teams. They are ideas to test, not proven teams.</p></div>
+  <div class="card"><h3>Worst-fitting random teams</h3>${D.worstTeams.map(t => `<div class="row"><div style="min-width:0">${teamLine(t)}</div><span class="sc down">${pts(t.score)}</span></div>`).join('')}</div>
+  </div>`;
+}
+
+// ---------- team checker
+let team = (D.bestTeams[0]?.forms || []).map(e => FORM[e]).filter(Boolean), checkerDrawn = false;
+const optSelect = (m, i) => D.sets[m.n].forms.length > 1 ? `<select class="opt" data-i="${i}" aria-label="Item for ${esc(m.n)}">${D.sets[m.n].forms.map((o, f) => `<option value="${f}"${f === m.f ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>` : '';
+const withOpt = m => `${monBtn(m.n)}${optLabel(m) ? ` <span class="sc">@ ${esc(optLabel(m))}</span>` : ''}`;
+function renderChecker() {
+  checkerDrawn = true;
+  const el = $('#checker');
+  const ex = expected(team);
+  const full = team.length === 6;
+  let featRows = '';
+  if (full) {
+    const s = scoreTeam(team);
+    const rows = C.fitIdx.map((j, k) => ({key: FN[j], v: s.f[FN[j]], mu: C.mu[j], pp: 25 * C.w[k] * s.z[j]}))
+      .sort((a, b) => Math.abs(b.pp) - Math.abs(a.pp)).slice(0, 10);
+    featRows = `<div class="card" style="min-width:0"><h3>Why the team fit score is what it is</h3>
+      <div class="tbl"><table><thead><tr><th style="cursor:default">Feature</th><th class="num" style="cursor:default">This team</th><th class="num" style="cursor:default">Average</th><th class="num" style="cursor:default">Points</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td data-tip="${esc(D.labels[r.key]?.[1] || '')}">${esc(D.labels[r.key]?.[0] || r.key)}</td><td class="num">${+r.v.toFixed(2)}</td><td class="num">${r.mu.toFixed(2)}</td><td class="num ${upDown(r.pp)}">${pts(r.pp, 2)}</td></tr>`).join('')}
+      </tbody></table></div><p class="note">The ten features that move this team's score the most. Points are win-rate points against an average opponent.</p></div>`;
+  }
+  // suggestions: additions while short of six, swaps when full (every Pokémon, with and without its Mega Stone)
+  let sugg = [];
+  if (!full) {
+    const cur = ex.total, best = {};
+    for (const m of allOptions()) {
+      if (team.some(t => clash(t, m))) continue;
+      const g = expected([...team, m], 24).total - cur;
+      if (!best[m.n] || g > best[m.n].gain) best[m.n] = {m, gain: g};
+    }
+    sugg = Object.values(best).sort((a, b) => b.gain - a.gain).slice(0, 8);
+  } else {
+    const cur = ex.total, out = [];
+    team.forEach((x, i) => {
+      const rest = team.filter((_, k) => k !== i);
+      let best = null;
+      for (const m of allOptions()) {
+        if (rest.some(t => clash(t, m)) || (m.n === x.n && m.f === x.f)) continue;
+        const g = scoreTeam([...rest, m]).total - cur;
+        if (!best || g > best.gain) best = {out: x, m, gain: g};
+      }
+      if (best) out.push(best);
+    });
+    sugg = out.sort((a, b) => b.gain - a.gain).slice(0, 4);
+  }
+  const stones = team.filter(m => D.sets[m.n].forms[m.f].mega).length;
+  el.innerHTML = `<h2>Team checker</h2><p class="lede">Build a six and see how the team synergy model rates it against an average team. It starts with an example: the best-fitting team found among ${D.randomTeams.toLocaleString()} random teams. Remove members or add your own. Pokémon that can Mega Evolve have an item menu: give them their Mega Stone or a normal set. With fewer than six, the empty slots are filled with random Pokémon and averaged.</p>
+  <div class="controls"><label for="cadd">Add Pokémon <select id="cadd"><option value="">Choose…</option>${options('')}</select></label>
+  <button class="btn" id="cclear">Clear team</button></div>
+  <div class="chips">${team.map((m, i) => `<span class="chip">${esc(m.n)}${typeChips(m.n)}${optSelect(m, i)}<button data-rm="${i}" aria-label="Remove ${esc(m.n)}">×</button></span>`).join('') || '<span class="loading">No Pokémon yet. Add one above.</span>'}</div>
+  ${stones > 1 ? `<p class="note" style="margin:-4px 0 12px">${stones} members hold a Mega Stone. Only one Pokémon can Mega Evolve per battle.</p>` : ''}
+  ${team.length ? `<div class="bd">
+    <div class="tot"><b class="${upDown(ex.total)}">${pts(ex.total)}</b><span>Overall vs an average team</span></div>
+    <div><b class="${upDown(ex.fit)}">${pts(ex.fit)}</b><span>Team fit (how the six fit together)</span></div>
+    <div><b class="${upDown(ex.solo)}">${pts(ex.solo)}</b><span>Solo power of the members</span></div>
+    <div><b class="${upDown(ex.raw)}">${pts(ex.raw)}</b><span>Raw power (base stats, bulk)</span></div>
+  </div>
+  <p class="note" style="margin-bottom:18px">Win-rate points against an average opponent. These are model estimates from ${D.battles.toLocaleString()} battles: a few points either way is within the noise.</p>` : ''}
+  <div class="grid2">${featRows}
+    <div class="card"><h3>${full ? 'Best swaps' : 'Best additions'}</h3>
+      ${sugg.length ? `<ul class="list">${sugg.map((x, k) => `<li><span>${x.out ? `${withOpt(x.out)} → ` : ''}${withOpt(x.m)}</span><span><button class="btn" data-sug="${k}">${x.out ? 'Swap' : 'Add'}</button> ${ptsPill(x.gain)}</span></li>`).join('')}</ul>
+      <p class="note">${full ? 'For each member, the replacement that raises the overall score the most.' : 'The Pokémon that raise the overall score the most.'} Points are the change in the overall score.</p>` : '<p class="note">Add a Pokémon to get suggestions.</p>'}</div>
+    ${team.length ? `<div class="card"><h3>Members</h3><ul class="list">${team.map(m => { const p = P[m.n]; return `<li><span>${withOpt(m)}</span><span class="sc">solo ${pts(p?.solo ?? 0)} · fit ${pts(p?.fit ?? 0)} · ${p ? pct(p.winRate, 0) : '–'} win</span></li>`; }).join('')}</ul></div>` : ''}
+  </div>`;
+  $('#cadd').onchange = e => { const n = e.target.value; if (n && !team.some(t => t.n === n) && team.length < 6) team.push({n, f: 0}); renderChecker(); };
+  $('#cclear').onclick = () => { team = []; renderChecker(); };
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { team = team.filter((_, i) => i !== +b.dataset.rm); renderChecker(); });
+  el.querySelectorAll('select.opt').forEach(s => s.onchange = () => { team[+s.dataset.i] = {...team[+s.dataset.i], f: +s.value}; renderChecker(); });
+  el.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => {
+    const x = sugg[+b.dataset.sug];
+    if (x.out) team = team.map(t => t === x.out ? x.m : t); else if (team.length < 6) team.push(x.m);
+    renderChecker();
+  });
+}
+
+// ---------- scout
+let scoutSel = null, scoutDrawn = false;
+function fmtSet(s) {
+  const L = {hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'};
+  const ev = Object.entries(s.evs || {}).filter(([, v]) => v).map(([k, v]) => `${v} ${L[k]}`).join(' / ');
+  return `${s.species} @ ${s.item || '(no item)'}\nAbility: ${s.ability}\nLevel: 50\nStat Points: ${ev}\n${s.nature} Nature\n${s.moves.map(m => '- ' + m).join('\n')}`;
+}
+function renderScout() {
+  scoutDrawn = true;
+  if (!scoutSel) scoutSel = [...D.pokemon].sort((a, b) => b.brought - a.brought)[0].name;
+  const n = scoutSel, p = P[n], info = D.sets[n];
+  // partners by team fit: average fit of teams with both, minus the average over all partners (same random fillers).
+  // Each partner is scored with whichever of its options (with or without its Mega Stone) fits best.
+  const me = {n, f: 0}, fills = completions([me], 20), best0 = {};
+  for (const o of allOptions()) {
+    if (clash(o, me)) continue;
+    let s = 0;
+    for (const t of fills) { const t2 = t.some(x => x.n === o.n) ? [me, o, ...t.slice(1).filter(x => x.n !== o.n)].slice(0, 6) : [me, o, ...t.slice(1).filter(x => !clash(x, o))].slice(0, 6); s += scoreTeam(t2).fit; }
+    s /= fills.length;
+    if (!best0[o.n] || s > best0[o.n].s) best0[o.n] = {o, s};
+  }
+  const scored = Object.values(best0), avg = scored.reduce((a, x) => a + x.s, 0) / scored.length;
+  scored.forEach(x => x.s -= avg);
+  const best = [...scored].sort((a, b) => b.s - a.s).slice(0, 8), worst = [...scored].sort((a, b) => a.s - b.s).slice(0, 6);
+  const mus = names.filter(o => o !== n).map(o => { const m = MU[n + '|' + o]; return m && m[0] >= 5 ? {o, g: m[0], w: m[1] / m[0]} : null; }).filter(Boolean);
+  const good = mus.filter(x => x.w > 0.5).sort((a, b) => b.w - a.w || b.g - a.g).slice(0, 6), bad = mus.filter(x => x.w < 0.5).sort((a, b) => a.w - b.w || b.g - a.g).slice(0, 6);
+  const megaForms = info.forms.filter(o => o.mega);
+  $('#scout').innerHTML = `<div class="controls"><label for="scsel">Pokémon <select id="scsel">${options(n)}</select></label></div>
+  <h2>${esc(n)}${typeChips(n)}</h2>
+  <p class="lede">${p ? `Brought ${p.brought.toLocaleString()} times ${p.brought ? ` · won ${pct(p.winRate)}` : ''} · picked ${pct(p.pickRate, 0)} of the time it was on a team · led ${pct(p.leadRate, 0)} of its games · average margin ${sgn(p.avgMargin)}${info.hasStone ? ` · held its Mega Stone in ${pct(p.stoneRate, 0)} of its games and Mega Evolved in ${pct(p.megaRate, 0)}` : ''}` : 'Not enough data yet.'}</p>
+  ${p && thin(p) ? `<div class="warn">Foul Play almost never brings it${p.atk <= 1 ? `: its set has ${p.atk === 0 ? 'no attacking move' : 'only one attacking move'}, so it has no way to take down an opponent` : ''}. Its team record (${pct(p.teamWinRate)}) is mostly its teammates', and its solo power and team fit come from teams it was on, not from its own battles.</div>` : ''}
+  ${megaForms.length ? `<p class="note" style="margin:-8px 0 14px">Can Mega Evolve in battle when holding ${megaForms.map(o => `${esc(o.label)} (into ${esc(o.megaName)}, ${o.megaTypes.map(esc).join('/')})`).join(' or ')}.${p && p.megaGames ? ` It won ${pct(p.megaWins / p.megaGames, 0)} of the ${p.megaGames} battles where it Mega Evolved.` : ''}</p>` : ''}
+  ${p && p.solo != null ? `<div class="bd" style="max-width:720px">
+    <div><b class="${upDown(p.solo)}">${pts(p.solo)}</b><span>Solo power (± ${(1.96 * p.soloSe).toFixed(1)})</span></div>
+    <div><b class="${upDown(p.fit)}">${pts(p.fit)}</b><span>Team fit (± ${(1.96 * p.fitSe).toFixed(1)})</span></div>
+    <div class="tot"><b class="${upDown(p.total)}">${pts(p.total)}</b><span>Total</span></div></div>
+    <p class="note" style="margin-bottom:18px">Win-rate points against an average opponent. What drives its team fit: ${p.fitDrivers.map(d => `${esc(d.label.toLowerCase())} (${pts(d.pp, 2)})`).join(', ')}.</p>` : ''}
+  <div class="card" style="margin-bottom:18px"><h3>Sets used</h3><div class="sets">${info.forms.flatMap(o => o.sets).map(s => `<div class="setcard"><div class="nm">${esc(s.name)} · ${esc(s.source)}</div><pre>${esc(fmtSet(s))}</pre></div>`).join('')}</div>
+  <p class="note">${info.hasStone ? 'The team builder gives it one of these options at random: a normal set, or a set holding its Mega Stone. ' : ''}Within an option the first set is the default. The builder switches to another set, or the next most-used item, to respect Item Clause and avoid doubling up support roles. Champions has no IVs: every stat is at its maximum, and Stat Points (66 in total, up to 32 per stat) replace EVs.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>Best partners</h3><ul class="list">${best.map(x => `<li><span>${withOpt(x.o)}</span><span>${ptsPill(x.s)}</span></li>`).join('')}</ul><p class="note">Partners that raise the team fit score of a team with ${esc(n)} the most, compared with an average partner. Win-rate points, from the team synergy model.</p></div>
+    <div class="card"><h3>Worst partners</h3><ul class="list">${worst.map(x => `<li><span>${withOpt(x.o)}</span><span>${ptsPill(x.s)}</span></li>`).join('')}</ul><p class="note">Usually Pokémon that share its weaknesses.</p></div>
+    <div class="card"><h3>Beats</h3><ul class="list">${good.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul><p class="note">Win rate when both were brought to the same battle, 5 or more battles. Small samples: treat these as hints.</p></div>
+    <div class="card"><h3>Struggles against</h3><ul class="list">${bad.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul></div>
+  </div>`;
+  $('#scsel').onchange = e => { scoutSel = e.target.value; renderScout(); };
+}
+
+// ---------- battle logs
+function renderBattles() {
+  const el = $('#battles');
+  el.innerHTML = `<h2>Battle logs</h2><p class="lede">${D.samples.length} full battles picked at random from the ${D.battles.toLocaleString()}, half of them close, so you can check how Foul Play plays. Each side saw the other's six and brought three.</p>
+  <div class="controls"><label for="bsel">Battle <select id="bsel">${D.samples.map((b, i) => `<option value="${i}">#${esc(b.seed)}: ${esc(b.A.brought.join(', '))} vs ${esc(b.B.brought.join(', '))}</option>`).join('')}</select></label></div><div id="bview"></div>`;
+  const hp = v => { const m = /^(\d+)\/(\d+)/.exec(v || ''); return m ? Math.round(100 * m[1] / m[2]) + '%' : /fnt|^0/.test(v || '') ? '0%' : v; };
+  const draw = () => {
+    const b = D.samples[+$('#bsel').value];
+    const side = (k) => `<div class="card"><h3>Team ${k}${b.winner === k ? ' · winner' : ''}</h3><p style="margin:0 0 6px"><b>Brought:</b> ${b[k].brought.map(monBtn).join(', ')}</p><p class="note" style="margin:0">Full six: ${b[k].team.map(n => esc(n) + (b[k].stone.includes(n) ? ' (Mega Stone)' : '')).join(', ')}${b[k].mega ? `<br>Mega Evolved: ${esc(b[k].mega)}` : ''}<br>HP left: ${pct(b[k].hp / 3, 0)}</p></div>`;
+    const who = s => (s || '').replace(/^p1a: /, 'A · ').replace(/^p2a: /, 'B · ');
+    const lines = [];
+    for (const l of b.log) { const p = l.split('|');
+      if (p[1] === 'turn') lines.push(`<span class="turn">Turn ${esc(p[2])}</span>`);
+      else if (p[1] === 'move') lines.push(`${esc(who(p[2]))} used ${esc(p[3])}${p[5] === '[miss]' || p[4] === '[miss]' ? ' (missed)' : ''}`);
+      else if (p[1] === 'switch' || p[1] === 'drag') lines.push(`${esc(who(p[2]))} ${p[1] === 'drag' ? 'was dragged in' : 'sent in'} (${hp(p[4])})`);
+      else if (p[1] === 'faint') lines.push(`<span class="faint">${esc(who(p[2]))} fainted</span>`);
+      else if (p[1] === '-damage' || p[1] === '-heal') lines.push(`  ${esc(who(p[2]))} → ${hp(p[3])}${p[4] ? ' ' + esc(p[4].replace('[from] ', '(') + ')') : ''}`);
+      else if (p[1] === '-supereffective') lines.push('  super effective');
+      else if (p[1] === '-resisted') lines.push('  not very effective');
+      else if (p[1] === '-immune') lines.push(`  ${esc(who(p[2]))} is immune`);
+      else if (p[1] === '-crit') lines.push('  critical hit');
+      else if (p[1] === '-miss') lines.push('  missed');
+      else if (p[1] === '-mega') lines.push(`${esc(who(p[2]))} Mega Evolved`);
+      else if (p[1] === '-boost') lines.push(`  ${esc(who(p[2]))} ${esc(p[3])} +${esc(p[4])}`);
+      else if (p[1] === '-unboost') lines.push(`  ${esc(who(p[2]))} ${esc(p[3])} −${esc(p[4])}`);
+      else if (p[1] === '-status') lines.push(`  ${esc(who(p[2]))} is now ${esc(p[3])}`);
+      else if (p[1] === 'cant') lines.push(`  ${esc(who(p[2]))} can't move (${esc(p[3])})`);
+      else if (p[1] === '-weather' && p[2] !== 'none' && !/\[upkeep\]/.test(l)) lines.push(`  weather: ${esc(p[2])}`);
+      else if (p[1] === '-sidestart') lines.push(`  ${esc(p[3].replace('move: ', ''))} set on ${esc(p[2].replace(/^p1.*/, 'A').replace(/^p2.*/, 'B'))}'s side`);
+      else if (p[1] === '-fieldstart') lines.push(`  ${esc(p[2].replace('move: ', ''))} started`);
+      else if (p[1] === 'win') lines.push(`<span class="turn">Team ${b.winner} wins</span>`);
+    }
+    $('#bview').innerHTML = `<div class="grid2" style="margin-bottom:14px">${side('A')}${side('B')}</div><div class="log">${lines.join('\n')}</div>`;
+  };
+  $('#bsel').onchange = draw; draw();
+}
+
+// ---------- method
+function renderMethod() {
+  const sc = D.sourceCounts || {};
+  $('#method').innerHTML = `<div class="card method"><h2>How this was made</h2>
+  <h3>Format and mechanics</h3><p>Pokémon Champions Battle Stadium Singles, Regulation M-C, the current ranked singles format: level 50, bring six, see the opponent's six, choose three. Species Clause and Item Clause apply. Battles run on Pokémon Showdown's Champions engine on a local server, so Champions rules apply throughout: Stat Points instead of EVs and IVs, the Champions stat formula, Champions move changes, and one Mega Evolution per battle.</p>
+  <h3>The battle AI: Foul Play</h3><p>Both sides are played by Foul Play, the open-source Pokémon Showdown AI, with its Rust search engine. At team preview and on every turn it runs a Monte Carlo tree search over possible futures, guessing the opponent's hidden sets from usage statistics, and picks the move or switch that wins most often in its search. Here it searches for a fixed time per decision (${D.searchMs || 500} milliseconds), on the same computer for every battle in a batch. Both sides use the same version. It predicts switches and plays the long game far better than a simple damage-based AI, but it still plays below a top human.</p>
+  <h3>The roster and sets</h3><p>${D.pokemonCount} Pokémon: every species and form legal in Regulation M-C. Megas are not separate Pokémon. A Pokémon that has a Mega Evolution can be given its Mega Stone as its item, and it becomes the Mega only when it Mega Evolves in battle. The team builder draws six species evenly, then gives each one of its options evenly: a normal set or, where it has one, a set holding its Mega Stone (Charizard has three options: no stone, Charizardite X or Charizardite Y). Each option's default set comes from ${esc(D.setsFrom || 'Smogon ladder statistics')}: the most-used moves, item, ability, nature and Stat Points real players chose. A set keeps at least two attacking moves whenever players use two, and Choice item sets carry only attacks. A Pokémon holding a Mega Stone uses what players run on its Mega. Pokémon with too little ladder data use Smogon research sets or Showdown's Champions set lists. Each set's source is shown on the Scout tab. Every team is checked with Showdown's own validator. The team builder respects Item Clause and avoids two members doing the same one-per-team support job.</p>
+  <h3>Teams and battles</h3><p>Each team pair is two random six-Pokémon teams. Every pair is played twice with the seats swapped, so neither team gets an advantage from being player 1. Foul Play sees the opponent's six and picks its three. The first batches drew Pokémon with Mega Stones more often, so a balancing batch then dealt teams to the Pokémon with the fewest battles until every Pokémon had been on about the same number of teams (${teamRange()} battles each, for 90% of them). How often each one is <i>brought</i> is still Foul Play's choice, and that is part of the result.</p>
+  <h3>Team synergy</h3><p>Pair synergy, which scored two Pokémon at a time, is gone. With ${D.pokemonCount} Pokémon there are about 59,000 pairs and only a few battles each. It was also biased, because the AI chooses whom to bring. Team synergy asks one question of the whole six. For every battle, a model predicts the winner from three parts for each side: a strength number for every Pokémon (solo power), raw power (average base stats and bulk), and a team fit score built from 18 features of how the six are put together, each with its own weight. Strength numbers are shrunk toward zero so a Pokémon with few battles does not look extreme. The amount of shrinkage is chosen by cross-validation, holding out both battles of a team pair together.</p>
+  <p>A Pokémon's team fit is how much it changes the team fit score of the team around it, averaged over ${D.randomTeams.toLocaleString()} random teams from the same builder. Team features describe the six as they are at team preview, in their normal forms, plus whether any of them holds a Mega Stone. The Team checker and Scout tabs run this same model in your browser, on each option's default set.</p>
+  <h3>Reading the numbers</h3><ul>
+  <li><b>Team win %</b> is the record of every team it was on, brought or not. For a Pokémon Foul Play almost never brings, it is mostly its teammates' record (marked †).</li>
+  <li><b>Win rate</b> counts battles the Pokémon was brought to. It flatters Pokémon that are brought selectively, since Foul Play picks them for good matchups.</li>
+  <li><b>Points</b> are win-rate points against an average opponent. One unit of the model's logit is about 25 points near 50%.</li>
+  <li><b>Margin</b> is the winner's remaining HP across its three Pokémon. Under 20% counts as a close game.</li>
+  <li>${D.battles.toLocaleString()} battles cannot pin down ${D.pokemonCount} Pokémon. Most solo and fit values have 95% ranges that cross zero. More battles narrow them.</li>
+  <li>The model does not yet look at how two teams match up against each other, and its features are chosen by hand. Synergy that none of them captures will not show up.</li></ul>
+  <p class="note">Sources: Foul Play (github.com/pmariglia/foul-play) with poke-engine; Pokémon Showdown Champions engine (github.com/smogon/pokemon-showdown); Smogon Champions BSS sets and ladder usage statistics (github.com/pkmn/smogon).</p></div>`;
+}
+
+renderOverview(); renderPokemon(); renderSynergy(); renderBattles(); renderMethod();
+try { const t = localStorage.getItem('tab'); if (t && document.getElementById(t)) show(t); } catch {}
+</script>

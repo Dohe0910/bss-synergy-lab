@@ -1,0 +1,16 @@
+[Unit]
+Description=BSS Synergy Lab: Foul Play battle queue (resumes after restarts and power cuts)
+After=bss-showdown.service
+Requires=bss-showdown.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/bin/sleep 20
+ExecStart=@ROOT@/server/run_queue.sh
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

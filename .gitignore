@@ -1,0 +1,19 @@
+# installed by server/setup.sh, not part of this repository
+ps/
+foul-play/
+poke-engine/
+node_modules/
+# Showdown's raw battle logs and downloaded replays are large; the battle results in runs/ are kept
+ps-logs/
+replays/raw/
+replays/data/decisions.jsonl
+runs/*/bots.log
+runs/t*/
+runs_*.out
+*.tmp
+__pycache__/
+# analysis intermediates, rebuilt by analysis/run_all.sh
+analysis/features.json
+site/preview.html
+/*.log
+/smogon

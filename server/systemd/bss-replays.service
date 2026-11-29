@@ -1,0 +1,10 @@
+[Unit]
+Description=BSS Synergy Lab: collect new Showdown replays and turn them into training data
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/server/collect_replays.sh

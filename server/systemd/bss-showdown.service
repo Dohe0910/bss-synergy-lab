@@ -1,0 +1,14 @@
+[Unit]
+Description=BSS Synergy Lab: local Pokémon Showdown server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@/ps
+ExecStart=/usr/bin/env node pokemon-showdown start --no-security 8000
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

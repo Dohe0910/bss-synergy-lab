@@ -1,0 +1,9 @@
+[Unit]
+Description=Collect Showdown replays every day
+
+[Timer]
+OnCalendar=*-*-* 03:17
+Persistent=true
+
+[Install]
+WantedBy=timers.target
