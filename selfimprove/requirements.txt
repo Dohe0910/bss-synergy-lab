@@ -1,0 +1,5 @@
+requests==2.33.0
+websockets==14.1
+python-dateutil==2.8.0
+maturin==1.15.0
+pytest==9.1.1

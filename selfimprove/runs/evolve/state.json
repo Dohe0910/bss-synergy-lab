@@ -1,0 +1,178 @@
+{
+ "champion": "cand02",
+ "champion_gen": 2,
+ "next_iter": 5,
+ "history": [
+  {
+   "iter": 1,
+   "champion": "gen0",
+   "started": "2026-10-01 16:24",
+   "proposer_cost_usd": 0.1204424,
+   "proposer_minutes": 0.4,
+   "candidate_md": "# Pick the top-visited move instead of sampling among near-best moves\n\n## Weakness\n`select_move_from_mcts_results` kept every move within 75% of the best aggregated visit share and sampled randomly among them. In the evidence games this plays options the search itself ranked lower (e.g. pair001 game 2 turn 3: closecombat chosen at 26% share over flareblitz at 29%), throwing away search signal.\n\n## Change\nIn `foul-play/fp/search/main.py`, the final choice is now the move with the highest aggregated visit share; the random draw is removed.\n\n## Why it should generalise\nEvery decision in every game goes through this selection. Both sides get identical search, so removing sampling noise among near-ties gives better expected play against a non-exploiting opponent, independent of team.\n\n## Risks\nDeterministic play is more predictable to an opponent that models it, and in simultaneous-move situations mixing can matter; against the self-play champion this is unlikely to be exploited.\n",
+   "title": "Pick the top-visited move instead of sampling among near-best moves",
+   "diffstat": "CANDIDATE.md                | 13 +++++++++++++\n foul-play/fp/search/main.py |  5 +++--\n 2 files changed, 16 insertions(+), 2 deletions(-)",
+   "gate": {
+    "games": 662,
+    "void": 1,
+    "pairs": 330,
+    "score_a": 0.5423,
+    "pair_score_a": 0.5439,
+    "se": 0.0171,
+    "z": 2.57,
+    "elo_a": 30.6,
+    "elo_ci95": [
+     7.3,
+     54.2
+    ],
+    "pairs_decided_by_team": 201,
+    "llr": 2.919,
+    "llr_bounds": [
+     -2.251,
+     2.89
+    ],
+    "sprt": [
+     0.0,
+     20.0
+    ],
+    "think_s_per_decision": {
+     "a": 0.1153,
+     "b": 0.1138
+    },
+    "verdict": "H1",
+    "minutes": 15.8
+   },
+   "outcome": "ACCEPTED",
+   "new_champion_gen": 1,
+   "finished": "2026-10-01 16:46"
+  },
+  {
+   "iter": 2,
+   "champion": "cand01",
+   "started": "2026-10-01 17:19",
+   "proposer_cost_usd": 21.8114446,
+   "candidate_md": "# Pick the brought three from 1v1 matchups, not from a 60x60 preview search\n\n## Weakness\nTeam preview chooses which 3 of 6 to bring with the normal MCTS over a 60x60 root (20 trios x 3 leads per side). Each root pair gets very few visits, so the search tells the leads apart but not the two reserves. Every trio ends up with about 2.3\u20132.5% of visits and avg_score around 0.5 (g23_a log: \"2.435%, 2.405%, 2.397%...\"; Team Preview Affinities all \u2248 1.0). The brought trio is effectively random.\n\nEvidence from the swing pairs: in 52 of the 60 team appearances in swing pairs, the same team brought a different trio in the two mirrored games, and the result followed the trio in pairs 15, 40, 42, 43 and 44 (g30/31, g80/81, g84/85, g86/87, g88/89). Examples: g25 brought two Grass/Fighting mons into Mega Espathra and benched Empoleon; g27 brought Baxcalibur, Avalugg and Steelix, all weak to Fighting, into Mega Medicham and benched Slowbro, the mon that won the mirrored game; g84 brought Lopunny, which had no attacking move; g30 left out Mimikyu, the only answer to a +2 Polteageist.\n\n## Change\n- `poke-engine/src/genx/team_preview.rs` (new, exported from `genx/mod.rs`): `team_preview_matchups(state)` plays out every 1v1 between our six and the opponent's six using the engine's own turn generation (`generate_instructions_from_move_pair`), with a greedy expected-damage move policy, up to 10 turns, most-likely branch. It returns, for each of our Pok\u00e9mon (without and with Mega Evolution) against each opposing Pok\u00e9mon, 0.5 + 0.5\u00b7(own HP% \u2212 opposing HP%) at the end. It uses only information the bot already holds. It costs about 1 ms per call.\n- `poke-engine/poke-engine-py/src/lib.rs`: exposes `team_preview_matchups` to Python.\n- `foul-play/fp/search/bss.py`: after the existing team-preview search, the matrices from the sampled opposing worlds are averaged. Each of the 20 trios is scored per opposing Pok\u00e9mon as 0.5\u00b7(best answer in the trio) + 0.5\u00b7(trio average), averaged over the six opponents. At most one trio member gets its Mega matchups (one Mega per battle). The best trio is chosen. The lead is the trio member with the highest lead share in the existing search's visits. The opponent-affinity computation that drives later sampling is unchanged. If the binding is unavailable (ImportError) the original search choice is used.\n\n## Why it should generalise\nEvery game starts with this decision, and every team pair has six Pok\u00e9mon to choose from. Type and stat matchups across the whole opposing roster are the information a human uses at preview, and the current search discards them. The matchup simulation uses the engine's damage, ability, item and Mega code, so it covers any team without Pok\u00e9mon-specific rules. Using the best answer per opposing Pok\u00e9mon rewards trios without a hole, which covers the cases of benched answers and shared weaknesses seen above. The search still picks the lead.\n\n## Risks\n- The greedy 1v1 ignores switching, setup, hazards, and status moves, so it undervalues support and setup Pok\u00e9mon and Pok\u00e9mon that are only good in combination. The 0.5/0.5 best-answer/average blend is a guess and untuned.\n- The opposing sets are sampled, so a wrong sampled item or Mega changes the matrix. Averaging over the sampled worlds mitigates this.\n- Opponent Mega choice is assumed (it always Megas when able), which slightly overrates opposing Mega Pok\u00e9mon.\n- Extra time is about 0.2 s per game at team preview only (measured end to end including sampling), well inside the 20% decision-time allowance, and does not touch the in-battle search or the iteration budget.\n",
+   "title": "Pick the brought three from 1v1 matchups, not from a 60x60 preview search",
+   "diffstat": "CANDIDATE.md                          |  17 ++-\n foul-play/fp/search/bss.py            | 113 ++++++++++++++++++-\n poke-engine/poke-engine-py/src/lib.rs |   9 ++\n poke-engine/src/genx/mod.rs           |   1 +\n poke-engine/src/genx/team_preview.rs  | 199 ++++++++++++++++++++++++++++++++++\n 5 files changed, 332 insertions(+), 7 deletions(-)",
+   "gate": {
+    "games": 435,
+    "void": 0,
+    "pairs": 217,
+    "score_a": 0.5609,
+    "pair_score_a": 0.5599,
+    "se": 0.0213,
+    "z": 2.82,
+    "elo_a": 41.8,
+    "elo_ci95": [
+     12.7,
+     71.6
+    ],
+    "pairs_decided_by_team": 129,
+    "llr": 2.891,
+    "llr_bounds": [
+     -2.251,
+     2.89
+    ],
+    "sprt": [
+     0.0,
+     20.0
+    ],
+    "think_s_per_decision": {
+     "a": 0.1173,
+     "b": 0.1163
+    },
+    "verdict": "H1",
+    "minutes": 9.9
+   },
+   "outcome": "ACCEPTED",
+   "new_champion_gen": 2,
+   "finished": "2026-10-01 17:32"
+  },
+  {
+   "iter": 3,
+   "champion": "cand02",
+   "started": "2026-10-01 17:32",
+   "proposer_cost_usd": 1.2525673999999998,
+   "proposer_minutes": 3.6,
+   "candidate_md": "# Sample four opponent worlds per decision, splitting the same budget\n\n## Weakness\nAfter team preview the bot samples a single opponent world per decision (`search_params` returns `parallelism` = 1 battle, so one world gets all 20,000 iterations). That one world fixes which three Pok\u00e9mon the opponent brought, their unrevealed moves, item, ability and spread. The whole decision then rests on that one guess, and the guess is redrawn every turn, so play flips with the draw.\n\nEvidence in the swing pairs:\n- Pair 5, game 10 turn 2: the sampled Morpeko held Focus Sash (it actually held Life Orb), so the bot chose Will-O-Wisp with Camerupt at 100% vs a Morpeko that Aura Wheel had just put at 90%. In game 11 the same position was played with Earthquake, which KO'd Morpeko.\n- Pair 2, game 4 turns 6-9: the sampled Polteageist item changed from turn to turn (Mental Herb \u2192 None; Squawkabilly Lum Berry / Focus Sash / Life Orb), and each turn's search was built on a different guess.\n\nDecisions from one sample are high-variance: a move that is best against the sampled set can be a blunder against the real one.\n\n## Change\n- `foul-play/fp/modes/bss.py`: new `WORLDS_PER_SEARCH = 4` and `BSSMode.search_split()` (4 after team preview, 1 during preview). `search_params` now returns `parallelism * 4` worlds and divides `search_time_ms` by the split.\n- `foul-play/fp/modes/base.py`: default `search_split` returning 1, so other modes are unchanged.\n- `foul-play/fp/search/main.py`: `get_result_from_mcts` takes `budget_split` and divides `FP_MCTS_ITERATIONS` by it (floor 1000). `find_best_move` passes the split.\n\nThe existing aggregation in `select_move_from_mcts_results` already sums each move's visit share over worlds weighted by `sample_chance` (1/num_battles), then plays the top-visited move. Total iterations per decision stay at 20,000 (4 \u00d7 5,000).\n\n## Why it should generalise\nEvery battle has hidden information, whatever the team: unrevealed moves, items (Sash, Life Orb, Scarf, Choice), abilities, spreads, and which three the opponent brought. Averaging root visits over several sampled worlds picks the move that is good across the plausible opponents instead of one drawn at random. This is standard determinization practice for imperfect-information search. The model-sampling code is unchanged, so only the number of worlds changes, and the effect should appear in many positions in all games.\n\nCost: I benchmarked on a synthetic BSS state. Sampling is about 1 ms per world and state conversion under 1 ms. Search time is about 60 ms at 1\u00d720k, and about 51-60 ms at 4\u00d75k (smaller trees are no slower). That adds roughly 3-5 ms to a decision of about 80 ms, well under the 20% limit.\n\n## Risks\n- Each world gets a shallower search (5,000 iterations rather than 20,000), which could hurt in positions that need deep lookahead. This matters most when the opponent's information is already fully known and the extra worlds add no information.\n- If wall-clock overhead in the real harness is larger than in my benchmark (e.g. a slow `deepcopy` of a large Battle), four samples could approach the 20% time limit.\n- Averaging visits across worlds can favour a hedging move over a sharp one that is best in the most likely world.\n",
+   "title": "Sample four opponent worlds per decision, splitting the same budget",
+   "diffstat": "CANDIDATE.md                | 29 ++++++++++++++++++-----------\n foul-play/fp/modes/base.py  |  4 ++++\n foul-play/fp/modes/bss.py   | 18 +++++++++++++++---\n foul-play/fp/search/main.py |  7 ++++++-\n 4 files changed, 43 insertions(+), 15 deletions(-)",
+   "gate": {
+    "games": 483,
+    "void": 0,
+    "pairs": 241,
+    "score_a": 0.4824,
+    "pair_score_a": 0.4834,
+    "se": 0.0195,
+    "z": -0.85,
+    "elo_a": -11.5,
+    "elo_ci95": [
+     -38.2,
+     15.0
+    ],
+    "pairs_decided_by_team": 153,
+    "llr": -2.348,
+    "llr_bounds": [
+     -2.251,
+     2.89
+    ],
+    "sprt": [
+     0.0,
+     20.0
+    ],
+    "think_s_per_decision": {
+     "a": 0.1142,
+     "b": 0.1115
+    },
+    "verdict": "H0",
+    "minutes": 10.4
+   },
+   "outcome": "rejected",
+   "note": "SPRT H0: not clearly stronger",
+   "finished": "2026-10-01 17:52"
+  },
+  {
+   "iter": 4,
+   "champion": "cand02",
+   "started": "2026-10-01 17:52",
+   "proposer_cost_usd": 3.594639800000001,
+   "proposer_minutes": 12.8,
+   "candidate_md": "# Team preview 1v1 matchups: let setup, recovery and status openers count\n\n## Weakness\nThe brought three are chosen from `team_preview_matchups`, which plays every 1v1 with a purely greedy\nmost-damage policy. That policy never uses a non-damaging move: if no damaging move is available it takes\nwhichever move is listed first. So any Pok\u00e9mon whose value comes from Swords Dance / Calm Mind / Nasty Plot,\nRecover / Roost, Toxic / Will-O-Wisp / Thunder Wave is rated as if it were a plain attacker with the same\nattacks, and its matchups come out wrong in both directions. The same wrong ratings feed the opponent's\nmodelled picks.\n\nThe evidence games are full of these Pok\u00e9mon doing exactly what the preview simulation cannot represent:\n- pair042 game 85: Scizor-Mega alternates Swords Dance and Roost for turns 8-24 while winning the 1v1 race.\n- pair040: Garganacl uses Recover at turns 7, 9, 10-15.\n- pair005: Alcremie uses Calm Mind and Draining Kiss on turns 6-20.\n- pair003: Altaria-Mega and Dragonite-Mega trade Roosts.\n\nPok\u00e9mon like these are scored by what they would do as pure attackers, so the trio picked at team preview\nunder-weights or over-weights them. I could not measure the size of the effect from the logs; it is an\ninference from how the matrix is built.\n\n## Change\n`poke-engine/src/genx/team_preview.rs` only (the Python binding and `bss.py` are unchanged).\n- The greedy policy is split into `candidate_moves` / `choose_greedy_move`; turn play and scoring are\n  factored into `play_turn`, `play_greedy`, `outcome`.\n- New `choose_move`: each side starts from its greedy attack. For every non-damaging move it plays that\n  move now (against the opponent's greedy move), lets both sides attack greedily for the rest of the 10\n  turns on the most likely branch, and compares the final HP difference (`lookahead_value`). A status\n  move replaces the greedy attack only if it ends at least `LOOKAHEAD_MARGIN` (0.02) better.\n- `simulate_one_vs_one` uses `choose_move` for both sides each turn. Output format, mega handling and\n  the matrix layout are unchanged.\n- Three unit tests: a wall that outheals a weak attacker recovers instead of attacking, a winning\n  attacker keeps attacking, and the wall's 1v1 outcome is not a loss.\n- Cost: at most about 10 ms per `team_preview_matchups` call in a synthetic worst case (every Pok\u00e9mon\n  with 2-3 status moves), about 4-5 ms with none. It runs once per sampled world, once per game, so it\n  adds well under 20% to mean time per decision.\n\n## Why it should generalise\nEvery game starts with this choice, and the trio chosen affects every later turn. Many of the 345 legal\nPok\u00e9mon carry a recovery, setup or status move, so random teams routinely contain them. The change\nadds no Pok\u00e9mon- or move-specific rule: it uses the engine's own move categories and turn generation. For\nall-attack Pok\u00e9mon it changes nothing, because the lookahead only considers non-damaging alternatives and\nthe margin has to be beaten. The previous iteration's gain came from replacing noise with 1v1\nmatchups, and this makes those matchups more faithful to what the Pok\u00e9mon actually do.\n\n## Risks\n- The 1v1 model is still crude. It uses one most-likely branch, no switching and no hazards, and the\n  opponent is assumed to attack greedily while we look ahead. Stall and setup Pok\u00e9mon may now be\n  over-rated if the 10-turn horizon flatters them (a long Roost loop looks like a held draw).\n- Matchup values change for status users on both sides of the matrix, so the chosen trio changes in\n  teams with such Pok\u00e9mon. If the old attack-only ratings happened to be a better proxy for how these\n  Pok\u00e9mon really perform in the search, this could cost strength.\n- The lead is still picked from the near-flat 60x60 search visits (about 2.0-2.35% per option); this change\n  does not touch it.\n- I did not run games. The checks done were the full `cargo test --release --features bss\n  --no-default-features` run and a hand-built six-Pok\u00e9mon matrix, where the recovery and setup Pok\u00e9mon (Garganacl, Alcremie, Scizor) rated higher on average; matchups\n  against them moved for the attackers too.\n",
+   "title": "Team preview 1v1 matchups: let setup, recovery and status openers count",
+   "diffstat": "CANDIDATE.md                         |  58 +++++++--\n poke-engine/src/genx/team_preview.rs | 239 ++++++++++++++++++++++++++++++-----\n 2 files changed, 252 insertions(+), 45 deletions(-)",
+   "gate": {
+    "games": 196,
+    "void": 0,
+    "pairs": 98,
+    "score_a": 0.4388,
+    "pair_score_a": 0.4388,
+    "se": 0.031,
+    "z": -1.98,
+    "elo_a": -42.8,
+    "elo_ci95": [
+     -86.5,
+     -0.3
+    ],
+    "pairs_decided_by_team": 60,
+    "llr": -2.262,
+    "llr_bounds": [
+     -2.251,
+     2.89
+    ],
+    "sprt": [
+     0.0,
+     20.0
+    ],
+    "think_s_per_decision": {
+     "a": 0.1114,
+     "b": 0.1105
+    },
+    "verdict": "H0",
+    "minutes": 4.3
+   },
+   "outcome": "rejected",
+   "note": "SPRT H0: not clearly stronger",
+   "finished": "2026-10-01 18:13"
+  }
+ ]
+}

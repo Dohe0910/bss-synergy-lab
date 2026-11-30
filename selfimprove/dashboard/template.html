@@ -1,0 +1,300 @@
+<title>BSS Team Synergy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a scouting ledger. Sticky tab rail, one working panel at a time, tables as the main instrument.
+   Palette: cool paper greys, ink blue for "positive", brick red for "negative" (blue/red diverging pair), vermilion accent. */
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#15212c; --ink-2:#4a5866; --ink-3:#6b7884; --line:#dde2e7; --line-2:#c9d1d8;
+  --accent:#d2452c; --accent-soft:#fbe7e2; --pos:#2a78d6; --neg:#e34948; --mid:#f0efec; --grid:#e6eaee;
+  --good-soft:#dde9f8; --bad-soft:#fae0df;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --panel:#18212a; --ink:#e9eef2; --ink-2:#b2bec8; --ink-3:#8c99a5; --line:#26313b; --line-2:#34414d;
+  --accent:#f0694f; --accent-soft:#3a2420; --pos:#3987e5; --neg:#e66767; --mid:#383835; --grid:#222c35;
+  --good-soft:#1c2c42; --bad-soft:#3a2023; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --panel:#18212a; --ink:#e9eef2; --ink-2:#b2bec8; --ink-3:#8c99a5; --line:#26313b; --line-2:#34414d;
+  --accent:#f0694f; --accent-soft:#3a2420; --pos:#3987e5; --neg:#e66767; --mid:#383835; --grid:#222c35;
+  --good-soft:#1c2c42; --bad-soft:#3a2023; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-inline:16px;padding-block:0 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{padding-block:28px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:800 clamp(28px,4.4vw,44px)/1.02 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.sub{color:var(--ink-2);margin:6px 0 0;max-width:64ch}
+.fmt{font:500 12px/1.4 var(--mono);color:var(--ink-3);text-align:right}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line-2);display:flex;gap:2px;overflow-x:auto;margin-bottom:22px}
+nav.tabs button{font:600 14px var(--body);color:var(--ink-2);background:none;border:0;padding:12px 14px 10px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font:700 22px/1.2 var(--display);margin:0 0 4px;letter-spacing:-.01em}
+h3{font:700 16px/1.3 var(--display);margin:0 0 6px}
+.lede{color:var(--ink-2);margin:0 0 18px;max-width:72ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpi b{display:block;font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.kpi span{color:var(--ink-2);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.verdict{border-left:4px solid var(--accent);background:var(--panel);border-radius:0 8px 8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 18px;margin-bottom:18px;max-width:82ch}
+.verdict p{margin:0 0 6px}.verdict p:last-child{margin:0}
+.note{font-size:13px;color:var(--ink-3);margin:8px 0 0;max-width:80ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.controls label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+input[type=search],select{font:14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:6px;padding:7px 10px;min-width:0}
+input[type=search]{width:240px;max-width:100%}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:640px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);position:sticky;top:0;background:var(--panel);cursor:pointer;user-select:none;z-index:1}
+th.sorted{color:var(--ink)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+tbody tr:hover{background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.mon{font-weight:600;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;background:none;border:0;padding:0;font-size:inherit;font-family:inherit}
+.mon:hover{text-decoration-color:var(--accent)}
+.dv{display:inline-block;position:relative;width:110px;height:10px;vertical-align:middle;margin-left:8px;background:var(--grid);border-radius:2px}
+.dv i{position:absolute;top:0;bottom:0}
+.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-3)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.chart svg{width:100%;max-width:760px;height:auto;display:block}
+.chart text{fill:var(--ink-3);font:11px var(--mono)}
+.chart text.l{fill:var(--ink-2)}
+.chart text.t{fill:var(--ink);font:600 12px var(--body)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--mono);padding:6px 8px;border-radius:5px;z-index:20;max-width:300px}
+.team{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}
+.team span{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.team span.b{border-color:var(--accent);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .sc{font:600 13px var(--mono);white-space:nowrap}
+.method p,.method li{max-width:74ch;color:var(--ink-2)}
+.method h3{margin-top:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2);margin:6px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pill{display:inline-block;font:600 12px var(--mono);padding:2px 7px;border-radius:10px;background:var(--grid);color:var(--ink-2)}
+.win{font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>BSS Team <span>Synergy</span> Lab</h1>
+    <p class="sub">Foul Play plays Foul Play on random six-Pokémon teams in Pokémon Champions. Each side sees the other's six at team preview and brings three. This page asks whether the way a team fits together changes how often it wins.</p>
+  </div>
+  <div class="fmt" id="fmt"></div>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="synergy">Team synergy</button>
+  <button role="tab" data-tab="pokemon">Pokémon</button>
+  <button role="tab" data-tab="teams">Example teams</button>
+  <button role="tab" data-tab="battles">Battles</button>
+  <button role="tab" data-tab="method">Method</button>
+</nav>
+<section id="overview" role="tabpanel"></section>
+<section id="synergy" role="tabpanel" hidden></section>
+<section id="pokemon" role="tabpanel" hidden></section>
+<section id="teams" role="tabpanel" hidden></section>
+<section id="battles" role="tabpanel" hidden></section>
+<section id="method" role="tabpanel" hidden></section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+const O = D.overview;
+$('#fmt').textContent = D.format + ' · ' + O.battles.toLocaleString() + ' battles';
+
+// ---------- tabs
+const tabs = document.querySelectorAll('#tabs button');
+function show(id) {
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+  document.querySelectorAll('section[role=tabpanel]').forEach(s => s.hidden = s.id !== id);
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+tabs.forEach(b => b.onclick = () => show(b.dataset.tab));
+
+// ---------- tooltip
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.hidden = true; return; }
+  tip.hidden = false; tip.textContent = t.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 310) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+
+// ---------- charts (inline SVG, one scale per axis)
+function hbars(rows, o) {
+  // rows: {label, v, se, tip}; diverging around 0, whiskers = 95% range (1.96 se)
+  const W = o.W || 640, L = o.left || 190, R = 24, rh = 24, T = 22, H = T + rows.length * rh + 26;
+  const lim = o.lim || Math.max(...rows.map(r => Math.abs(r.v) + 1.96 * (r.se || 0)), 1);
+  const x = v => L + (v + lim) / (2 * lim) * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+  const step = lim > 20 ? 10 : lim > 8 ? 5 : lim > 3 ? 2 : 1;
+  for (let v = -Math.floor(lim / step) * step; v <= lim; v += step)
+    s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 6}" y2="${H - 22}" stroke="${v === 0 ? 'var(--ink-3)' : 'var(--grid)'}"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle">${v > 0 ? '+' : ''}${v}</text>`;
+  rows.forEach((r, i) => {
+    const y = T + i * rh;
+    const a = Math.min(x(0), x(r.v)), w = Math.abs(x(r.v) - x(0));
+    s += `<g data-tip="${esc(r.tip)}"><rect x="0" y="${y - 2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="${L - 8}" y="${y + 13}" text-anchor="end" class="l">${esc(r.label)}</text>
+      <rect x="${a}" y="${y + 3}" width="${Math.max(w, 1)}" height="12" rx="2" fill="${r.v >= 0 ? 'var(--pos)' : 'var(--neg)'}"/>`;
+    if (r.se) s += `<line x1="${x(r.v - 1.96 * r.se)}" x2="${x(r.v + 1.96 * r.se)}" y1="${y + 9}" y2="${y + 9}" stroke="var(--ink)" stroke-width="1.5"/>
+      <line x1="${x(r.v - 1.96 * r.se)}" x2="${x(r.v - 1.96 * r.se)}" y1="${y + 5}" y2="${y + 13}" stroke="var(--ink)"/>
+      <line x1="${x(r.v + 1.96 * r.se)}" x2="${x(r.v + 1.96 * r.se)}" y1="${y + 5}" y2="${y + 13}" stroke="var(--ink)"/>`;
+    s += `</g>`;
+  });
+  return s + '</svg>';
+}
+function quintChart(c) {
+  const W = 300, H = 210, L = 38, R = 8, T = 14, B = 34, lo = 0.35, hi = 0.65;
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const x = i => L + (i + 0.5) / 5 * (W - L - R);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.label)}">`;
+  for (const v of [0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65])
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0.5 ? 'var(--ink-3)' : 'var(--grid)'}"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  c.bins.forEach((b, i) => {
+    const tipText = `${['Lowest','Low','Middle','High','Highest'][i]} fifth: ${pct(b.winRate)} won (${pct(b.ciLo)} to ${pct(b.ciHi)}), ${b.n} battles`;
+    s += `<g data-tip="${esc(tipText)}"><rect x="${x(i) - 26}" y="${T}" width="52" height="${H - T - B}" fill="transparent"/>
+      <line x1="${x(i)}" x2="${x(i)}" y1="${y(Math.min(b.ciHi, hi))}" y2="${y(Math.max(b.ciLo, lo))}" stroke="var(--ink)" stroke-width="1.5"/>
+      <circle cx="${x(i)}" cy="${y(b.winRate)}" r="5" fill="${b.winRate >= 0.5 ? 'var(--pos)' : 'var(--neg)'}" stroke="var(--panel)" stroke-width="2"/></g>
+      <text x="${x(i)}" y="${H - 18}" text-anchor="middle">${i + 1}</text>`;
+  });
+  return s + `<text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">lowest → highest fifth of teams</text></svg>`;
+}
+
+// ---------- overview
+function verdictText() {
+  const m = Object.fromEntries(D.models.map(x => [x.model, x]));
+  const z = x => x.se ? x.gain / x.se : (x.gainSe ? x.gain / x.gainSe : 0);
+  const word = zz => zz >= 2.5 ? 'clearly' : zz >= 1.5 ? 'probably' : zz >= 0.7 ? 'possibly' : 'not detectably';
+  const hit = x => `${(x.gain * 1000).toFixed(1)} \u00b1 ${(1.96 * (x.se ?? x.gainSe) * 1000).toFixed(1)}`;
+  const fr = D.fitOverRaw, zr = z(fr);
+  const top = D.features.slice().sort((a, b) => Math.abs(b.effect / b.se) - Math.abs(a.effect / a.se))[0];
+  return `<p><b>Team fit</b> (how the six are put together, without looking at who they are) ${word(z(m.fit))} predicts results out of sample: gain ${hit(m.fit)} thousandths of log-loss per battle.</p>
+  <p>Raw power does about as well: average base stats and bulk give ${hit(m.raw)}. On top of raw power, team fit adds ${hit(fr)}, which is ${zr >= 2 ? 'a real but small gain' : 'not distinguishable from zero yet'}.</p>
+  <p>The strongest single pattern is "${top.label.toLowerCase()}" at ${sgn(top.effect)} win-rate points per standard deviation. ${O.battles.toLocaleString()} battles is a small sample for 345 Pokémon and 18 features, so treat everything here as a first look. More batches sharpen it.</p>`;
+}
+$('#overview').innerHTML = `
+<h2>What the battles show</h2>
+<p class="lede">Every team pair is played twice with the seats swapped, so the team cancels out and only the play and the team fit decide who wins.</p>
+<div class="kpis">
+  <div class="kpi"><b>${O.battles.toLocaleString()}</b><span>battles from ${O.pairs.toLocaleString()} team pairs</span></div>
+  <div class="kpi"><b>${O.avgTurns}</b><span>average turns per battle</span></div>
+  <div class="kpi"><b>${pct(O.closeShare, 0)}</b><span>close: winner kept under 20% of its brought team's HP</span></div>
+  <div class="kpi"><b>${pct(O.pairsSplit, 0)}</b><span>of team pairs split one win each, so play decided</span></div>
+  <div class="kpi"><b>${pct(O.megaShare, 0)}</b><span>of sides Mega Evolved</span></div>
+</div>
+<div class="verdict"><h3>Does team synergy exist?</h3>${verdictText()}</div>
+<div class="grid2">
+  <div class="card chart"><h3>How much each score predicts the result</h3>
+  ${hbars(D.models.filter(m => m.model !== 'seat').map(m => ({label: m.label, v: m.gain * 1000, se: m.gainSe * 1000, tip: `${m.label}: ${(m.gain*1000).toFixed(1)} thousandths of log-loss per battle better than guessing by seat only (out of sample)`})).concat([{label: 'Team fit added to raw stats', v: D.fitOverRaw.gain * 1000, se: D.fitOverRaw.se * 1000, tip: `Gain from adding team fit to the raw-stats model: ${(D.fitOverRaw.gain*1000).toFixed(1)} thousandths per battle`}]), {aria: 'Out-of-sample prediction gain by model', left: 175, W: 500})}
+  <p class="note">Bars show how much better each model predicts battles it has not seen, in thousandths of log-loss. Whiskers are 95% ranges. A bar whose whisker crosses zero is not distinguishable from nothing.</p></div>
+  <div class="card"><h3>Closeness</h3>
+    <div class="row"><span>Winner kept most of its HP (not close)</span><span class="sc">${pct(1 - O.closeShare, 0)}</span></div>
+    <div class="row"><span>Close (winner under 20% HP left)</span><span class="sc">${pct(O.closeShare, 0)}</span></div>
+    <div class="row"><span>Winner had one Pokémon left</span><span class="sc">${pct(O.winnerOneLeft, 0)}</span></div>
+    <div class="row"><span>Average HP the winner kept</span><span class="sc">${pct(O.avgWinnerHp, 0)}</span></div>
+    <div class="row"><span>Median turns</span><span class="sc">${O.medianTurns}</span></div>
+    <div class="row"><span>Player 1 win rate</span><span class="sc">${pct(O.seatAWin, 1)}</span></div>
+    <p class="note">Same team won both seats in ${pct(O.sameTeamWonBoth, 0)} of pairs: those pairs were decided by the teams.</p></div>
+</div>`;
+
+// ---------- team synergy
+const F = D.features.slice().sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+$('#synergy').innerHTML = `
+<h2>Team synergy</h2>
+<p class="lede">A team's synergy score adds up how its composition compares with an average team: shared weaknesses, coverage, speed, hazards and removal, recovery, setup, status, pivots and attack balance. The weights come from the battles. Raw power (average base stats and bulk) is kept out of the score, so it measures fit and not strength.</p>
+<div class="card chart" style="margin-bottom:18px"><h3>Do teams with a better fit win more?</h3>
+<div class="grid3">${D.calibration.map(c => `<div><div style="font:600 13px var(--body);margin-bottom:4px">${esc(c.label)}</div>${quintChart(c)}</div>`).join('')}</div>
+<p class="note">Battles are split into fifths by each score. The score for each battle comes from a model that never saw that battle's team pair (5-fold). If synergy matters, the dots rise from left to right. Whiskers are 95% ranges.</p></div>
+<div class="card chart"><h3>What the model weighs</h3>
+${hbars(F.map(f => ({label: f.label, v: f.effect, se: f.se, tip: `${f.label}: ${sgn(f.effect, 2)} points of win rate per +1 standard deviation (${f.desc}). Average team: ${f.mean}, spread ${f.sd}.`})), {aria: 'Effect of each team feature', left: 190})}
+<p class="note">Win-rate points against an average opponent for a team that is one standard deviation above average on that feature, with the other features, raw power and each Pokémon's own strength held fixed. Whiskers are 95% ranges: most cross zero at this sample size. Weakness features overlap, so read them together. For comparison, raw power: ${D.controls.map(c => `${c.label} ${sgn(c.effect)} \u00b1 ${(1.96*c.se).toFixed(1)}`).join(', ')}.</p></div>`;
+
+// ---------- pokemon table
+let sortKey = 'total', sortDir = -1, q = '';
+const cols = [['name', 'Pokémon'], ['brought', 'Brought'], ['pickRate', 'Picked'], ['winRate', 'Win % when brought'], ['solo', 'Solo power'], ['fit', 'Team fit'], ['total', 'Total']];
+function pokeTable() {
+  const rows = D.pokemon.filter(r => r.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => ((a[sortKey] ?? -9e9) > (b[sortKey] ?? -9e9) ? 1 : -1) * sortDir * (sortKey === 'name' ? -1 : 1));
+  const dv = v => `<span class="dv"><i style="${v >= 0 ? 'left:50%;' : 'right:50%;'}width:${Math.min(Math.abs(v) / 10, 1) * 50}%;background:${v >= 0 ? 'var(--pos)' : 'var(--neg)'}"></i></span>`;
+  return `<div class="tbl"><table><thead><tr>${cols.map(c => `<th class="${c[0] === 'name' ? '' : 'num'} ${c[0] === sortKey ? 'sorted' : ''}" data-k="${c[0]}">${c[1]}${c[0] === sortKey ? (sortDir < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>
+    <td><button class="mon" data-n="${esc(r.name)}">${esc(r.name)}</button></td>
+    <td class="num">${r.brought}</td><td class="num">${r.pickRate == null ? '–' : pct(r.pickRate, 0)}</td>
+    <td class="num" data-tip="95% range ${pct(r.ciLo, 0)} to ${pct(r.ciHi, 0)}">${r.winRate == null ? '–' : pct(r.winRate, 0)}</td>
+    <td class="num ${r.solo >= 0 ? 'pos' : 'neg'}" data-tip="95% range ${sgn(r.solo - 1.96 * r.soloSe)} to ${sgn(r.solo + 1.96 * r.soloSe)}">${sgn(r.solo)}</td>
+    <td class="num ${r.fit >= 0 ? 'pos' : 'neg'}" data-tip="95% range ${sgn(r.fit - 1.96 * r.fitSe)} to ${sgn(r.fit + 1.96 * r.fitSe)}">${sgn(r.fit)}${dv(r.fit)}</td>
+    <td class="num ${r.total >= 0 ? 'pos' : 'neg'}">${sgn(r.total)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawPoke() {
+  $('#pokemon-body').innerHTML = pokeTable();
+  document.querySelectorAll('#pokemon th').forEach(th => th.onclick = () => { const k = th.dataset.k; if (k === sortKey) sortDir *= -1; else { sortKey = k; sortDir = -1; } drawPoke(); });
+  document.querySelectorAll('#pokemon .mon').forEach(b => b.onclick = () => detail(b.dataset.n));
+}
+function detail(n) {
+  const r = D.pokemon.find(p => p.name === n);
+  $('#detail').innerHTML = `<div class="card"><h3>${esc(r.name)}</h3>
+  <div class="row"><span>Brought in</span><span class="sc">${r.brought} battles (${r.pickRate == null ? '–' : pct(r.pickRate, 0)} of teams with it)</span></div>
+  <div class="row"><span>Win rate when brought</span><span class="sc">${r.winRate == null ? '–' : pct(r.winRate, 0)} (${pct(r.ciLo, 0)} to ${pct(r.ciHi, 0)})</span></div>
+  <div class="row"><span>Team win rate when on the team</span><span class="sc">${r.teamWinRate == null ? '–' : pct(r.teamWinRate, 0)} of ${r.team}</span></div>
+  <div class="row"><span>Solo power</span><span class="sc ${r.solo >= 0 ? 'pos' : 'neg'}">${sgn(r.solo)} pts ± ${(1.96 * r.soloSe).toFixed(1)}</span></div>
+  <div class="row"><span>Team fit</span><span class="sc ${r.fit >= 0 ? 'pos' : 'neg'}">${sgn(r.fit)} pts ± ${(1.96 * r.fitSe).toFixed(1)}</span></div>
+  <p class="note">What drives its team fit: ${r.fitDrivers.map(d => `${esc(d.label)} (${sgn(d.pp)})`).join(', ')}.</p></div>`;
+  $('#detail').scrollIntoView({block: 'nearest'});
+}
+$('#pokemon').innerHTML = `
+<h2>Pokémon</h2>
+<p class="lede">Solo power is what a Pokémon adds by itself. Team fit is how much it improves the synergy score of the team around it, averaged over ${D.randomTeams.toLocaleString()} random teams. Both are win-rate points against an average opponent. Total is the two added. Click a name for details.</p>
+<div class="controls"><label>Find <input type="search" id="q" placeholder="Search Pokémon" aria-label="Search Pokémon"></label></div>
+<div id="detail" style="margin-bottom:14px"></div>
+<div id="pokemon-body"></div>
+<p class="note">"Win % when brought" is shown for reference only. The AI picks its three after seeing the opponent, so it flatters Pokémon that are brought selectively. Solo power and team fit use the whole six of every team instead.</p>`;
+$('#q').oninput = e => { q = e.target.value; drawPoke(); };
+drawPoke();
+
+// ---------- example teams
+const teamLine = t => `<div class="team">${t.map(n => `<span>${esc(n)}</span>`).join('')}</div>`;
+$('#teams').innerHTML = `
+<h2>Example teams</h2>
+<p class="lede">Out of ${D.randomTeams.toLocaleString()} random teams, the model's highest and lowest synergy scores, in win-rate points against an average team. They are hypotheses to test with more battles, not results.</p>
+<div class="grid2"><div class="card"><h3>Best fit</h3>${D.bestTeams.map(t => `<div class="row"><div>${teamLine(t.team)}</div><span class="sc pos">${sgn(t.score)}</span></div>`).join('')}</div>
+<div class="card"><h3>Worst fit</h3>${D.worstTeams.map(t => `<div class="row"><div>${teamLine(t.team)}</div><span class="sc neg">${sgn(t.score)}</span></div>`).join('')}</div></div>`;
+
+// ---------- battles
+$('#battles').innerHTML = `
+<h2>Battles</h2>
+<p class="lede">The latest ${D.sample.length} of ${O.battles.toLocaleString()} battles. The three brought are outlined, the lead first. Closeness is the share of its brought team's HP the winner kept.</p>
+<div class="tbl"><table><thead><tr><th>#</th><th>Side A</th><th>Side B</th><th class="num">Turns</th><th class="num">Winner kept</th></tr></thead><tbody>${D.sample.map((b, i) => `<tr>
+ <td class="num">${b.g}</td>
+ <td><div class="team ${b.w === 'A' ? 'win' : ''}">${b.A.team.map(n => `<span class="${b.A.brought.includes(n) ? 'b' : ''}">${esc(n)}</span>`).join('')}</div></td>
+ <td><div class="team ${b.w === 'B' ? 'win' : ''}">${b.B.team.map(n => `<span class="${b.B.brought.includes(n) ? 'b' : ''}">${esc(n)}</span>`).join('')}</div></td>
+ <td class="num">${b.turns}</td><td class="num">${pct(b.kept, 0)} (${b.w})</td></tr>`).join('')}</tbody></table></div>`;
+
+// ---------- method
+$('#method').innerHTML = `<div class="method"><h2>Method</h2>
+<h3>The battles</h3>
+<p>Both sides are Foul Play (the open-source Pokémon Showdown AI, with the Rust search engine), searching 20,000 positions per decision on a local Pokémon Showdown server running the Champions Battle Stadium Singles Regulation M-C rules: level 50, six brought, three picked, one Mega Evolution per battle. Teams are random from the full roster, with competitive sets from Smogon research, ladder usage and the Showdown generator. Each team pair is played twice with the seats swapped.</p>
+<h3>Team synergy</h3>
+<p>For each battle the model predicts the winner from two parts. The first is a strength number for every Pokémon on each side. The second is a team fit score built from 18 features of how the six are composed (listed on the Team synergy tab) with one weight per feature. Average base stats and bulk go in as separate controls for raw power. Strength numbers are shrunk toward zero so a Pokémon with few games does not look extreme. Shrinkage is chosen by cross-validation, grouped by team pair so both seats of a pair are held out together.</p>
+<p>A team's synergy score is its team fit score. A Pokémon's team fit is the average change in that score on teams that contain it compared with all teams, over ${D.randomTeams.toLocaleString()} random teams drawn from the same generator as the battles. Its solo power is the part of its results that the structure does not explain. Units are win-rate points against an average opponent (one logit is about 25 points near 50%).</p>
+<h3>What pair synergy did, and why it is gone</h3>
+<p>Pair synergy scored two Pokémon at a time. With 345 Pokémon there are 59,000 pairs and only a handful of battles for each, and the brought-together version was biased because the AI chooses whom to bring. Team synergy asks one question of the whole six and needs far fewer numbers.</p>
+<h3>Limits</h3>
+<ul><li>${O.battles.toLocaleString()} battles cannot pin down 345 Pokémon; most solo and fit values have ranges that cross zero.</li>
+<li>Features are chosen by hand. A real synergy that none of them captures will not show up.</li>
+<li>The model does not look at the matchup between the two teams, such as one side's coverage against the other's weaknesses. The AI sees the opponent's six, so matchups probably explain more than either team alone. Adding them is the obvious next step.</li>
+<li>Foul Play plays well but not like a top human; synergies that need human-style play may differ.</li>
+<li>The model is a fit to the data, and the example teams have not been played. Test them before trusting them.</li></ul></div>`;
+const h = location.hash.slice(1); if (h && document.getElementById(h) && document.getElementById(h).matches('section')) show(h);
+</script>

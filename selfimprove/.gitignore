@@ -1,0 +1,14 @@
+ps/
+smogon/
+venv/
+bot/
+versions/
+cargo-target*/
+agents/
+sim/node_modules/
+sim/pokemon-showdown
+sim/smogon
+runs/*/it*
+runs/selftest/
+showdown.log
+__pycache__/
