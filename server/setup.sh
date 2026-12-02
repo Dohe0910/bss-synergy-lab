@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
+mkdir -p "$ROOT/runs"
 PS_COMMIT=1ce9b34f971867b1c63689b167641d9ec552a985          # Pokémon Showdown with the Champions engine
 FOULPLAY_COMMIT=8f541f8                                       # Foul Play with Champions and BSS support
 ENGINE_COMMIT=f7b147f13637ceecc1b0d1e9172ec232af4d45d0        # poke-engine with the BSS feature
