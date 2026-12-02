@@ -255,7 +255,13 @@ def run_aider(prompt, cwd, out_json, model, evidence_dir, work_dir, resume=False
                "3. FIX: the change you will make.\n"
                "4. A final line exactly in this form, listing 1 to 4 files from the index above:\n"
                "FILES: path/one, path/two")
-        r = _aider([], ask, cwd, model, hist1, read_files=[digest_path], extra=["--chat-mode", "ask"],
+        # Aider adds every file whose name appears in the message to the chat. The task text names many files,
+        # so it goes into a read-only file (not scanned) and the message itself names none.
+        task1 = os.path.join(work_dir, "aider_task_diagnose.md")
+        with open(task1, "w") as f:
+            f.write(ask)
+        r = _aider([], "Do exactly what the read-only file aider_task_diagnose.md says. Reply with the four parts it asks for.",
+                   cwd, model, hist1, read_files=[digest_path, task1], extra=["--chat-mode", "ask"],
                    timeout=timeout, env_extra=env_extra)
         plan = _last_assistant_reply(hist1)
         if not plan:
@@ -294,8 +300,13 @@ def run_aider(prompt, cwd, out_json, model, evidence_dir, work_dir, resume=False
     else:
         msg = ("Your change has a problem. Fix it, keeping the same idea, and update CANDIDATE.md if needed.\n\n"
                + (problem or "")[:6000] + "\n\n## Your diagnosis (for reference)\n\n" + plan)
-    r = _aider(files + ["CANDIDATE.md"], msg, cwd, model, hist2, extra=["--edit-format", edit_format],
-               timeout=timeout, env_extra=env_extra)
+    task2 = os.path.join(work_dir, "aider_task_edit.md")
+    with open(task2, "w") as f:
+        f.write(msg)
+    r = _aider(files + ["CANDIDATE.md"],
+               "Do exactly what the read-only file aider_task_edit.md says: edit the files in the chat to make the change, "
+               "and fill in CANDIDATE.md.", cwd, model, hist2, read_files=[task2],
+               extra=["--edit-format", edit_format], timeout=timeout, env_extra=env_extra)
     reply = _last_assistant_reply(hist2)
     title = re.search(r"^#\s*(.+)$", open(cand).read(), re.M)
     res.update(session="aider", files=files, result=(title.group(1).strip() if title else reply[-300:]))

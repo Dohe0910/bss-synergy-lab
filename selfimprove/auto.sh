@@ -29,7 +29,7 @@ run_guarded() {
 while true; do
   if [ -n "${GEMINI_API_KEY:-}" ] && [ -n "${GEMINI_MODEL:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
     echo "$(date -Is) agent: aider gemini/$GEMINI_MODEL"
-    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$GEMINI_MODEL" --aider-edit-format whole; rc=$?
+    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$GEMINI_MODEL"; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
   if [ -n "${GEMINI_API_KEY:-}" ]; then
@@ -39,7 +39,7 @@ while true; do
   fi
   if [ -n "${GROQ_API_KEY:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
     echo "$(date -Is) agent: groq $GROQ_MODEL"
-    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "$GROQ_MODEL" --aider-edit-format whole; rc=$?
+    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "$GROQ_MODEL"; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
   echo "$(date -Is) every free quota is used up or unreachable: waiting one hour"
