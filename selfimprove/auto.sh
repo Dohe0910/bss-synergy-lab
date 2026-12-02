@@ -11,20 +11,35 @@ RUN=${RUN:-./run.sh}
 W=${WORKERS:-2}
 GM=(); [ -n "${GEMINI_MODEL:-}" ] && GM=(--agent-model "$GEMINI_MODEL")
 GROQ_MODEL=${GROQ_MODEL:-groq/openai/gpt-oss-120b}
+STALL_MIN=${STALL_MIN:-45}
+# Runs a command; if runs/evolve/evolve.out has not changed for STALL_MIN minutes the whole step is killed
+# (a hung network call, a stuck game) so the loop carries on with the next agent instead of waiting for ever.
+run_guarded() {
+  setsid "$@" & pid=$!
+  ( while kill -0 "$pid" 2>/dev/null; do
+      sleep 60
+      f=runs/evolve/evolve.out; [ -f "$f" ] || continue
+      if [ $(( $(date +%s) - $(stat -c %Y "$f") )) -gt $(( STALL_MIN * 60 )) ]; then
+        echo "$(date -Is) no progress for $STALL_MIN min: stopping this step"
+        kill -- "-$pid" 2>/dev/null; sleep 5; kill -9 -- "-$pid" 2>/dev/null; break
+      fi
+    done ) & mon=$!
+  wait "$pid"; rc=$?; kill "$mon" 2>/dev/null; return $rc
+}
 while true; do
   if [ -n "${GEMINI_API_KEY:-}" ] && [ -n "${GEMINI_MODEL:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
     echo "$(date -Is) agent: aider gemini/$GEMINI_MODEL"
-    $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$GEMINI_MODEL" --aider-edit-format whole; rc=$?
+    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$GEMINI_MODEL" --aider-edit-format whole; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
   if [ -n "${GEMINI_API_KEY:-}" ]; then
     echo "$(date -Is) agent: gemini ${GEMINI_MODEL:-default}"
-    $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 "${GM[@]}"; rc=$?
+    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 "${GM[@]}"; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
   if [ -n "${GROQ_API_KEY:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
     echo "$(date -Is) agent: groq $GROQ_MODEL"
-    $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "$GROQ_MODEL" --aider-edit-format whole; rc=$?
+    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "$GROQ_MODEL" --aider-edit-format whole; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
   echo "$(date -Is) every free quota is used up or unreachable: waiting one hour"
