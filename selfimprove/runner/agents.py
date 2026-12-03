@@ -56,7 +56,7 @@ def _record(out_json, res):
 
 QUOTA_RE = r"quota|rate.?limit|\b429\b|RESOURCE_EXHAUSTED|too many requests"
 AUTH_RE = r"auth(entication|orization)?\b|sign.?in|log.?in|credential|API key|PERMISSION_DENIED|\b40[13]\b"
-DOWN_RE = r"connection refused|ECONNREFUSED|ENOTFOUND|Could not connect|fetch failed|getaddrinfo"
+DOWN_RE = r"connection refused|ECONNREFUSED|ENOTFOUND|Could not connect|fetch failed|getaddrinfo|UNAVAILABLE|overloaded|high demand|\b503\b"
 
 
 def classify_error(text):
@@ -269,6 +269,13 @@ def run_aider(prompt, cwd, out_json, model, evidence_dir, work_dir, resume=False
             res["error_kind"] = "missing" if r.returncode == 127 else classify_error(r.stdout + r.stderr)
             res["minutes"] = round((time.time() - t0) / 60, 1)
             return _record(out_json, res)
+        if not re.search(r"^\**FILES\**:", plan, re.M):
+            kind = classify_error(plan + "\n" + r.stdout + r.stderr)
+            if kind:  # the "reply" is really a quota / overload / connection error
+                res["error"] = (plan + "\n" + r.stdout + r.stderr)[-2500:]
+                res["error_kind"] = kind
+                res["minutes"] = round((time.time() - t0) / 60, 1)
+                return _record(out_json, res)
         with open(plan_path, "w") as f:
             f.write(plan)
     plan = open(plan_path).read() if os.path.exists(plan_path) else ""
@@ -310,6 +317,13 @@ def run_aider(prompt, cwd, out_json, model, evidence_dir, work_dir, resume=False
     reply = _last_assistant_reply(hist2)
     title = re.search(r"^#\s*(.+)$", open(cand).read(), re.M)
     res.update(session="aider", files=files, result=(title.group(1).strip() if title else reply[-300:]))
+    changed = subprocess.run(["git", "diff", "--name-only"], cwd=cwd, stdin=subprocess.DEVNULL,
+                             capture_output=True, text=True).stdout.split()
+    if not [c for c in changed if c != "CANDIDATE.md"]:
+        kind = classify_error(reply + "\n" + r.stdout + r.stderr)
+        if kind:
+            res["error"] = (reply + "\n" + r.stdout + r.stderr)[-2500:]
+            res["error_kind"] = kind
     if r.returncode != 0 and not reply:
         res["error"] = (r.stdout + r.stderr)[-2500:]
         res["error_kind"] = "missing" if r.returncode == 127 else classify_error(r.stdout + r.stderr)

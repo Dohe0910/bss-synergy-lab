@@ -26,14 +26,19 @@ run_guarded() {
     done ) & mon=$!
   wait "$pid"; rc=$?; kill "$mon" 2>/dev/null; return $rc
 }
+# Free-tier quota is per model per day, so rotate: when one model is used up, the next carries on.
+DEFAULT_MODELS="${GEMINI_MODEL:-gemini-3.6-flash} gemini-3.5-flash gemini-3.5-flash-lite gemini-3.1-flash-lite gemini-3.6-flash"
+MODELS=$(printf '%s\n' ${GEMINI_MODELS:-$DEFAULT_MODELS} | awk '!seen[$0]++')
 while true; do
-  if [ -n "${GEMINI_API_KEY:-}" ] && [ -n "${GEMINI_MODEL:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
-    echo "$(date -Is) agent: aider gemini/$GEMINI_MODEL"
-    run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$GEMINI_MODEL"; rc=$?
-    [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
+  if [ -n "${GEMINI_API_KEY:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
+    for m in $MODELS; do
+      echo "$(date -Is) agent: aider gemini/$m"
+      run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$m"; rc=$?
+      [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
+    done
   fi
-  if [ -n "${GEMINI_API_KEY:-}" ]; then
-    echo "$(date -Is) agent: gemini ${GEMINI_MODEL:-default}"
+  if [ -n "${GEMINI_API_KEY:-}" ] && [ -n "${USE_GEMINI_CLI:-}" ]; then
+    echo "$(date -Is) agent: gemini CLI ${GEMINI_MODEL:-default}"
     run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 "${GM[@]}"; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
