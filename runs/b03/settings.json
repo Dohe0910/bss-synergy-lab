@@ -1,0 +1,14 @@
+{
+ "batch": "b03",
+ "pairs": 4000,
+ "seed": 3,
+ "focus": null,
+ "needs": null,
+ "format": "gen9championsbssregmc",
+ "workers": 3,
+ "parallelism": 1,
+ "search_time_ms": 500,
+ "chunk": 10,
+ "chunk_timeout": 10800,
+ "port": 8000
+}

@@ -1,0 +1,17 @@
+{
+ "batch": "c01",
+ "pairs": 2000,
+ "seed": 11,
+ "focus": null,
+ "needs": null,
+ "format": "gen9championsbssregmc",
+ "workers": 2,
+ "parallelism": 1,
+ "search_time_ms": 500,
+ "chunk": 10,
+ "chunk_timeout": 10800,
+ "port": 8000,
+ "version": "cand31",
+ "iterations": 20000,
+ "model_gen": 3
+}

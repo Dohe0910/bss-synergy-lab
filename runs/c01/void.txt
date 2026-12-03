@@ -1,0 +1,3 @@
+{"g": 11, "bot": "c01c21r140291y", "reason": "KeyError: 'switchperrserker'"}
+{"g": 16, "bot": "c01c75r159281x", "reason": "AttributeError: 'NoneType' object has no attribute 'can_z'"}
+{"g": 14, "bot": "c01c149r183541y", "reason": "AttributeError: 'NoneType' object has no attribute 'can_z'"}
