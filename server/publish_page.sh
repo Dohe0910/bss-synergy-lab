@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds the BSS Synergy Lab page from every battle played so far and pushes the results and the built page
-# to GitHub. GitHub Pages serves docs/index.html, so the web page updates itself after the push.
+# to GitHub. The web host (Cloudflare Pages) serves docs/ from this repository, so the web page updates itself after the push.
 # Runs every 3 days from bss-publish.timer (see install-publish.sh); safe to run by hand: server/publish_page.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,6 +17,6 @@ if git diff --cached --quiet; then
 fi
 n=$(wc -l < analysis/battles.jsonl)
 git commit -q -m "Page data update: $n battles ($(date -u +%Y-%m-%d))"
-git pull -q --rebase
+git pull -q --rebase -X theirs
 git push -q
 echo "pushed: $n battles"

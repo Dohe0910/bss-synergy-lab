@@ -108,6 +108,9 @@ select{max-width:100%;min-width:0}
 #bsel{width:100%}
 .muted{color:var(--ink-3);font-style:italic}
 .warn{background:var(--accent-soft);border:1px solid var(--line-2);border-radius:8px;padding:12px 14px;margin:0 0 14px;max-width:78ch;color:var(--ink-2);font-size:14px}
+.adslot{margin:14px auto;max-width:728px;min-height:90px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line-2);border-radius:6px;color:var(--ink-3);font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:6px;overflow:hidden}
+.adslot.filled{border:0;padding:0}
+@media (max-width:760px){.adslot{min-height:50px;max-width:320px}}
 </style>
 
 <div class="wrap">
@@ -127,6 +130,7 @@ select{max-width:100%;min-width:0}
   <button role="tab" data-tab="battles">Battle logs</button>
   <button role="tab" data-tab="method">Method</button>
 </nav>
+<div class="adslot" data-slot="top" aria-label="Advertisement"></div>
 
 <section id="overview" role="tabpanel"></section>
 <section id="pokemon" role="tabpanel" hidden></section>
@@ -135,6 +139,7 @@ select{max-width:100%;min-width:0}
 <section id="scout" role="tabpanel" hidden></section>
 <section id="battles" role="tabpanel" hidden></section>
 <section id="method" role="tabpanel" hidden></section>
+<div class="adslot" data-slot="bottom" aria-label="Advertisement"></div>
 </div>
 <div class="tip" id="tip" hidden></div>
 
@@ -605,6 +610,13 @@ function renderMethod() {
   <li>The model does not yet look at how two teams match up against each other, and its features are chosen by hand. Synergy that none of them captures will not show up.</li></ul>
   <p class="note">Sources: Foul Play (github.com/pmariglia/foul-play) with poke-engine; Pokémon Showdown Champions engine (github.com/smogon/pokemon-showdown); Smogon Champions BSS sets and ladder usage statistics (github.com/pkmn/smogon).</p></div>`;
 }
+
+// ---------- banner ad slots. Put an ad's HTML in ADS later (for example a Google AdSense <ins> block); an empty slot shows a marked space.
+const ADS = {top: '', bottom: ''};
+document.querySelectorAll('.adslot').forEach(el => {
+  const html = ADS[el.dataset.slot];
+  if (html) { el.innerHTML = html; el.classList.add('filled'); } else el.textContent = 'Advertisement · banner space';
+});
 
 renderOverview(); renderPokemon(); renderSynergy(); renderBattles(); renderMethod();
 try { const t = localStorage.getItem('tab'); if (t && document.getElementById(t)) show(t); } catch {}

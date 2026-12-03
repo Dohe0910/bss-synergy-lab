@@ -2,7 +2,28 @@
 
 Foul Play, the open-source Pokémon Showdown AI, plays Pokémon Champions Battle Stadium Singles
 (Regulation M-C) against itself with random teams. The results feed a team synergy model and the
-BSS Synergy Lab page.
+BSS Synergy Lab web page. A second loop, **Bocaj**, is the self-improving version of the bot: it proposes
+changes to Foul Play, tests each one against the current champion in a statistical gate, and keeps only
+changes that win (see `selfimprove/README.md`).
+
+## The web page
+
+The page (`site/template.html`, built into `site/index.html`) has an overview, a Pokémon table, team synergy,
+a team checker, a scouting tab (best partners, counters, matchups), sample battle logs and a method note.
+
+- It is a single static file. `docs/index.html` is the copy that gets served.
+- Every 3 days the server rebuilds it from all battles, checks it (`tools/check_page.py`) and pushes it.
+  The web host then publishes the new version by itself. Nothing needs doing by hand.
+- Two banner spaces (top and bottom) are built in. To show ads, put the ad code for each slot into the `ADS`
+  object near the end of `site/template.html`, then run `server/refresh_page.sh` on the server.
+
+### Hosting (Cloudflare Pages, free)
+
+The repository is private, so GitHub Pages is not used. Cloudflare Pages serves the `docs/` folder:
+
+1. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git, and pick this repository.
+2. Production branch `main`. Framework preset: None. Build command: leave empty. Build output directory: `docs`.
+3. Save and Deploy. Every push to `main` that changes `docs/` redeploys the site.
 
 ## What is where
 
@@ -13,9 +34,11 @@ BSS Synergy Lab page.
 | `runner/` | `simulate.py`: plays batches of battles on the local Showdown server; resumes after restarts |
 | `analysis/` | `run_all.sh` rebuilds everything: collects battles, fits the team synergy model, builds the page. `preview_check.py` compares Foul Play's team preview choices with real players' |
 | `replays/` | Collects public Showdown replays and turns them into training data (decisions, team preview choices, revealed sets) |
-| `server/` | One-command setup for an Ubuntu server, background services, the battle queue, status |
-| `tools/` | Set rebuilding from new Smogon statistics; a stats converter for offline testing |
+| `selfimprove/` | Bocaj: the self-improvement loop, its runner, dashboard and services |
+| `server/` | One-command setup for an Ubuntu server, background services, the battle queue, page publishing, status |
+| `tools/` | Set rebuilding from new Smogon statistics; the page safety check; a stats converter for offline testing |
 | `site/` | Page template; `index.html` is the built page |
+| `docs/` | The copy of the page that the web host serves |
 | `runs/` | Battle results, one folder per batch (kept in git; Showdown's raw logs are not) |
 
 ## Running it on a server
@@ -30,9 +53,17 @@ Batches are listed in `server/queue.txt` and played in order. Add a line to queu
 After a reboot or power cut the services start by themselves and each batch carries on from where
 it stopped. New Showdown replays are collected every day at 03:17.
 
+Page publishing from the server needs a GitHub deploy key with write access: `server/deploykey.sh`, add the
+key on GitHub, then `server/deploykey.sh finish` and `server/install-publish.sh` (a timer: every 3 days at
+02:00 UTC). `server/publish_page.sh` does the same thing on demand; `server/refresh_page.sh` only rebuilds the
+page after a template change.
+
 To rebuild the sets when Smogon publishes a new month: `tools/update_sets.sh`.
 
 ## Pinned versions
 
 Pokémon Showdown `1ce9b34f`, Foul Play `8f541f8` (plus `server/foulplay_local.patch`: local login,
 graceful offline data loading, a Mega sampling fix), poke-engine `f7b147f1` built with the `bss` feature.
+
+Pokémon and related names belong to Nintendo, Game Freak and The Pokémon Company. This is a fan research project,
+not affiliated with or endorsed by them.
