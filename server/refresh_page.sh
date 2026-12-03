@@ -8,7 +8,7 @@ git pull -q --rebase --autostash -X theirs
 PY=${PY:-foul-play/venv/bin/python}
 $PY analysis/build_site.py
 python3 tools/check_page.py
-mkdir -p docs && cp site/index.html docs/index.html && touch docs/.nojekyll
+mkdir -p docs && cp site/preview.html docs/index.html && touch docs/.nojekyll
 git config user.name  >/dev/null || git config user.name  "server0910"
 git config user.email >/dev/null || git config user.email "server0910@users.noreply.github.com"
 git add site/index.html docs

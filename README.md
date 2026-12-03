@@ -11,7 +11,7 @@ changes that win (see `selfimprove/README.md`).
 The page (`site/template.html`, built into `site/index.html`) has an overview, a Pokémon table, team synergy,
 a team checker, a scouting tab (best partners, counters, matchups), sample battle logs and a method note.
 
-- It is a single static file. `docs/index.html` is the copy that gets served.
+- It is a single static file. `docs/index.html` is the copy that gets served (a full page with its character set declared, made from `site/preview.html`).
 - Every day the server rebuilds it from all battles, checks it (`tools/check_page.py`) and pushes it.
   The web host then publishes the new version by itself. Nothing needs doing by hand.
 - Two banner spaces (top and bottom) are built in. To show ads, put the ad code for each slot into the `ADS`

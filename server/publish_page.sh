@@ -10,7 +10,7 @@ analysis/run_all.sh
 git config user.name  >/dev/null || git config user.name  "server0910"
 git config user.email >/dev/null || git config user.email "server0910@users.noreply.github.com"
 python3 tools/check_page.py
-mkdir -p docs && cp site/index.html docs/index.html && touch docs/.nojekyll
+mkdir -p docs && cp site/preview.html docs/index.html && touch docs/.nojekyll
 git add runs analysis site/index.html docs
 if git diff --cached --quiet; then
   echo "nothing new to publish"; exit 0
