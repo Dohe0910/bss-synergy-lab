@@ -33,6 +33,14 @@ then commit, push, and on the server `git pull && sudo systemctl restart bss-bat
 new rules the nightly update leaves the last page up. Battles for the page are played by Bocaj's current champion
 (`--version champion` in `server/queue.txt`; the original is `gen0`).
 
+**This happens by itself.** `server/rulewatch.sh` runs every night at 01:00 UTC (installed with `server/install-rulewatch.sh`).
+It reads Pokémon Showdown's own format list, where past regulations are hidden with `searchShow: false`. When the current
+Champions BSS regulation is newer than ours, it updates Showdown, plays a short trial, runs the two commands below, pushes,
+and sends a phone alert through the free ntfy app. If any step fails it puts everything back and sends an alert instead.
+`DRY=1 server/rulewatch.sh` only checks.
+
+Forms that play the same are shown as one Pokémon (`data/form_groups.json`, e.g. Squawkabilly Green/Blue and Yellow/White).
+
 ### Hosting (Cloudflare Pages, free)
 
 The repository is private, so GitHub Pages is not used. Cloudflare Pages serves the `docs/` folder:

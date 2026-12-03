@@ -53,9 +53,22 @@ const attrsOf = (set, mega) => {
   };
 };
 const out = {types: TYPES, chart, pokemon: {}};
+// forms shown as one Pokémon on the page (data/form_groups.json): their set lists are joined under the group name
+const GROUPS = Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'form_groups.json'), 'utf8'))).filter(([g]) => !g.startsWith('_'));
+const groupOf = sp => (GROUPS.find(([, fs]) => fs.includes(sp)) || [sp])[0];
+const merged = {};
 for (const [species, info] of Object.entries(POOL)) {
+  const g = groupOf(species);
+  if (!merged[g]) { merged[g] = {first: species, info: {...info, forms: info.forms.map(f => ({...f, sets: [...f.sets]}))}}; continue; }
+  for (const f of info.forms) {
+    const same = merged[g].info.forms.find(x => x.label === f.label);
+    if (same) same.sets.push(...f.sets); else merged[g].info.forms.push({...f, sets: [...f.sets]});
+  }
+}
+for (const [name, {first, info}] of Object.entries(merged)) {
+  const species = first;
   const sp = dex.species.get(species);
-  out.pokemon[species] = {
+  out.pokemon[name] = {
     types: sp.types, bst: sp.bst, hasStone: info.forms.some(f => f.mega),
     forms: info.forms.map(f => ({
       entry: f.entry, label: f.label, mega: f.mega, megaName: f.megaName,

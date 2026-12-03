@@ -27,6 +27,8 @@ def batch_rules(batch):
         return "gen9championsbssregmc"   # the first batches, before settings were saved
 
 
+# forms shown as one Pokémon on the page (data/form_groups.json), e.g. Squawkabilly Yellow and White
+GROUP = {f: g for g, fs in json.load(open(os.path.join(ROOT, "data", "form_groups.json"))).items() if not g.startswith("_") for f in fs}
 n = skipped = other = 0
 by_model = {}
 tmp = os.path.join(ROOT, "analysis", "battles.jsonl.tmp")
@@ -47,7 +49,10 @@ with open(tmp, "w") as out:
             if a.model and m != a.model:
                 continue
             by_model[m] = by_model.get(m, 0) + 1
-            out.write(line if line.endswith("\n") else line + "\n")
+            for side in ("A", "B"):
+                for k in ("team", "brought"):
+                    b[side][k] = [GROUP.get(x, x) for x in b[side].get(k, [])]
+            out.write(json.dumps(b) + "\n")
             n += 1
 who = ", ".join(f"{m}: {c}" for m, c in by_model.items())
 print(f"{n} battles collected under {RULES['id']} ({who}); {skipped} without a winner left out"

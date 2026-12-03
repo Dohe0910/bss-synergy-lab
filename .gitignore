@@ -18,3 +18,7 @@ site/preview.html
 /*.log
 /smogon
 selfimprove/runs/evolve/LOG.md
+server/.ntfy_topic
+runs/rulewatch.out
+runs/trules/
+data/*.previous.json

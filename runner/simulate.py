@@ -194,6 +194,10 @@ def main():
             a.model_gen = None if a.version != champion_name()[0] else champion_name()[1]
         open(vfile, "w").write(f"{a.version} {a.model_gen}\n")
     pairs_file = os.path.join(batch_dir, "pairs.jsonl")
+    sfile = os.path.join(batch_dir, "settings.json")
+    if os.path.exists(pairs_file) and os.path.exists(sfile):
+        # a batch keeps the rules it started with, even if the rule set changed while it was paused
+        a.format = json.load(open(sfile)).get("format", a.format)
     if not os.path.exists(pairs_file):
         make_pairs(a, pairs_file)
         json.dump(vars(a), open(os.path.join(batch_dir, "settings.json"), "w"), indent=1)
