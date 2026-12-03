@@ -101,3 +101,7 @@ format, so anyone can challenge the account directly. A Showdown admin confirmed
 challenges does not need to be registered. **Searching the ladder is different:** it needs staff registration first (type `/ht`
 on Showdown), and players must opt in to play bots, so never set `LIVE_MODE=search_ladder` in `server/live.env` before that.
 It restarts every night and after a season switch, so it always plays the newest champion under the current rules.
+
+Bocaj AI is registered with Showdown staff as a bot (DaWoblefet, 2026-12-03). `server/live-mode.sh ladder` makes it also search the
+ladder; `server/live-mode.sh challenges` goes back to challenges only. Players must tick "Allow matching into bots on the ladder"
+to be matched with it.

@@ -47,7 +47,7 @@ OnCalendar=*-*-* 02:30:00 UTC
 WantedBy=timers.target
 UNIT
 sudo tee /etc/sudoers.d/bss-live >/dev/null <<S
-$USER ALL=(root) NOPASSWD: $SC try-restart bss-live
+$USER ALL=(root) NOPASSWD: $SC try-restart bss-live, $SC restart bss-live
 S
 sudo chmod 440 /etc/sudoers.d/bss-live
 sudo systemctl daemon-reload
