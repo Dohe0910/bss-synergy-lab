@@ -26,4 +26,5 @@ export PYTHONPATH="$V/site" FP_MCTS_ITERATIONS=20000
 exec "$ROOT/selfimprove/venv/bin/python" run.py --websocket-uri ps \
   --ps-username "$LIVE_USER" --ps-password "$LIVE_PASS" \
   --bot-mode "${LIVE_MODE:-accept_challenge}" --pokemon-format "$FORMAT" \
-  --team-name "$TEAMS" --search-time-ms 100 --run-count 1000000 --log-level INFO
+  --team-name "$TEAMS" --search-time-ms 100 --run-count 1000000 --log-level INFO \
+  ${LIVE_ROOM:+--room-name "$LIVE_ROOM"}
