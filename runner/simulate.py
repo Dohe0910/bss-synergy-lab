@@ -19,6 +19,9 @@ sys.path.insert(0, os.path.join(ROOT, "replays"))
 from parse_replays import parse  # noqa: E402
 
 FP = os.path.join(ROOT, "foul-play")
+SI = os.path.join(ROOT, "selfimprove")                   # Bocaj's self-improvement loop: champion versions live here
+SI_PY = os.path.join(SI, "venv", "bin", "python")
+SI_BOT = os.path.join(SI, "runner", "bot.py")             # plays one side of each game for a given version
 TEAM_DIR = os.path.join(FP, "fp", "teams", "teams")
 LOGS = os.path.join(ROOT, "ps", "logs")
 
@@ -32,6 +35,39 @@ def make_pairs(a, out):
     with open(out + ".tmp", "w") as f:
         subprocess.run(cmd, stdout=f, check=True)
     os.replace(out + ".tmp", out)
+
+
+def champion_name():
+    """The self-improvement loop's current champion (its name and generation), from its saved state."""
+    st = json.load(open(os.path.join(SI, "runs", "evolve", "state.json")))
+    return st["champion"], st.get("champion_gen")
+
+
+def version_paths(name):
+    d = os.path.join(SI, "versions", name)
+    return {"fp": os.path.join(d, "code", "foul-play"), "site": os.path.join(d, "site")}
+
+
+def start_champion_bots(a, batch_dir, tag, x, y, lx, ly):
+    """Starts the two bots of one chunk with Bocaj's own harness (the same one the self-improvement matches use),
+    so the battles are played by the improved version: fixed number of search iterations per decision."""
+    vp = version_paths(a.version)
+    sync = os.path.join(batch_dir, f"sync_{tag}")
+    procs = []
+    for name, lst, role, other in ((y, ly, "acceptor", x), (x, lx, "challenger", y)):
+        games = os.path.join(batch_dir, f"games_{name}.jsonl")
+        with open(games, "w") as f:
+            for g, rel in enumerate(lst):
+                f.write(json.dumps({"g": g, "team": open(os.path.join(TEAM_DIR, rel)).read()}) + "\n")
+        cmd = [SI_PY, SI_BOT, "--name", name, "--role", role, "--opponent", other, "--games", games, "--sync-dir", sync,
+               "--iterations", str(a.iterations), "--out", os.path.join(batch_dir, f"out_{name}.jsonl"),
+               "--fp-dir", vp["fp"], "--engine-site", vp["site"], "--format", a.format,
+               "--uri", f"ws://localhost:{a.port}/showdown/websocket"]
+        log = open(os.path.join(batch_dir, "bots.log"), "a")
+        procs.append(subprocess.Popen(cmd, stdout=log, stderr=log))
+        if role == "acceptor":
+            time.sleep(4)
+    return procs  # [acceptor, challenger]
 
 
 def logs_for(names, since):
@@ -74,13 +110,16 @@ def play_chunk(a, batch_dir, pairs, c, attempt):
               "--team-preview-search-time-ms", str(a.search_time_ms),
               "--search-parallelism", str(a.parallelism), "--team-preview-search-parallelism", str(a.parallelism),
               "--log-level", "WARNING"]
-    py = os.path.join(FP, "venv", "bin", "python")
-    logf = open(os.path.join(batch_dir, "bots.log"), "a")
-    acc = subprocess.Popen([py, "run.py", "--ps-username", y, "--bot-mode", "accept_challenge",
-                            "--team-list", f"lab/{a.batch}/list_{y}.txt", *common], cwd=FP, stdout=logf, stderr=logf)
-    time.sleep(4)
-    ch = subprocess.Popen([py, "run.py", "--ps-username", x, "--bot-mode", "challenge_user", "--user-to-challenge", y,
-                           "--team-list", f"lab/{a.batch}/list_{x}.txt", *common], cwd=FP, stdout=logf, stderr=logf)
+    if a.version != "gen0":
+        acc, ch = start_champion_bots(a, batch_dir, tag, x, y, lx, ly)
+    else:
+        py = os.path.join(FP, "venv", "bin", "python")
+        logf = open(os.path.join(batch_dir, "bots.log"), "a")
+        acc = subprocess.Popen([py, "run.py", "--ps-username", y, "--bot-mode", "accept_challenge",
+                                "--team-list", f"lab/{a.batch}/list_{y}.txt", *common], cwd=FP, stdout=logf, stderr=logf)
+        time.sleep(4)
+        ch = subprocess.Popen([py, "run.py", "--ps-username", x, "--bot-mode", "challenge_user", "--user-to-challenge", y,
+                               "--team-list", f"lab/{a.batch}/list_{x}.txt", *common], cwd=FP, stdout=logf, stderr=logf)
     # wait until both finish; if one bot stops early (a crash), give the other a minute, then stop it
     t_end = time.time() + a.chunk_timeout
     while time.time() < t_end and ch.poll() is None and acc.poll() is None:
@@ -115,7 +154,8 @@ def play_chunk(a, batch_dir, pairs, c, attempt):
         out.append({"batch": a.batch, "chunk": c, "pair": p["pair"], "g": 2 * p["pair"] + g % 2, "room": d["roomid"],
                     "turns": d.get("turns"), "log": d["_path"], "winner": {a_seat: "A", b_seat: "B"}.get(win_seat),
                     "A": side(p["a"], a_seat), "B": side(p["b"], b_seat),
-                    "search_time_ms": a.search_time_ms})
+                    "search_time_ms": a.search_time_ms, "model": a.version, "model_gen": a.model_gen,
+                    "search_iterations": a.iterations if a.version != "gen0" else None})
     return out
 
 
@@ -133,9 +173,25 @@ def main():
     ap.add_argument("--chunk", type=int, default=10, help="pairs per chunk")
     ap.add_argument("--chunk-timeout", type=int, default=3 * 3600)
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--version", default="gen0",
+                    help="gen0 = the original Foul Play; champion = Bocaj's current champion, fixed when the batch starts; "
+                         "or a version name under selfimprove/versions/")
+    ap.add_argument("--iterations", type=int, default=20000, help="search iterations per decision (Bocaj versions)")
     a = ap.parse_args()
     batch_dir = os.path.join(ROOT, "runs", a.batch)
     os.makedirs(os.path.join(batch_dir, "chunks"), exist_ok=True)
+    # the version that plays is fixed when the batch starts, so a restart carries on with the same one
+    vfile = os.path.join(batch_dir, "version.txt")
+    if os.path.exists(vfile):
+        a.version, _, gen = open(vfile).read().strip().partition(" ")
+        a.model_gen = int(gen) if gen not in ("", "None") else None
+    else:
+        a.model_gen = None
+        if a.version == "champion":
+            a.version, a.model_gen = champion_name()
+        elif a.version != "gen0":
+            a.model_gen = None if a.version != champion_name()[0] else champion_name()[1]
+        open(vfile, "w").write(f"{a.version} {a.model_gen}\n")
     pairs_file = os.path.join(batch_dir, "pairs.jsonl")
     if not os.path.exists(pairs_file):
         make_pairs(a, pairs_file)

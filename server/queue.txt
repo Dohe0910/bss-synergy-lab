@@ -3,5 +3,6 @@
 --batch b01 --pairs 300 --seed 1 --focus data/focus.txt
 # 2. The main run: random teams, every Pokémon drawn evenly
 --batch b02 --pairs 4000 --seed 2
-# 3. More data: random teams again, a new seed, so the counters and matchups fill in
---batch b03 --pairs 4000 --seed 3
+# 3. The page's battles are played by Bocaj's current champion (fixed when the batch starts). The page switches to
+# them once 1000 are finished. 2 workers: the champion searches 20,000 positions per decision, which is heavier.
+--batch c01 --pairs 2000 --seed 11 --version champion --workers 2
