@@ -3,3 +3,5 @@
 --batch b01 --pairs 300 --seed 1 --focus data/focus.txt
 # 2. The main run: random teams, every Pokémon drawn evenly
 --batch b02 --pairs 4000 --seed 2
+# 3. More data: random teams again, a new seed, so the counters and matchups fill in
+--batch b03 --pairs 4000 --seed 3
