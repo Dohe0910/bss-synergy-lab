@@ -25,3 +25,4 @@ data/*.previous.json
 server/queue.auto
 server/live.env
 selfimprove/live-teams/
+server/outages.log
