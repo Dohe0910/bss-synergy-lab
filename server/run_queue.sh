@@ -7,7 +7,7 @@
 # Add a batch any time by adding a line to queue.txt.
 cd "$(dirname "$0")/.."
 PY=foul-play/venv/bin/python
-WORKERS=${WORKERS:-$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))}
+WORKERS=${WORKERS:-3}   # gentle on the laptop: it runs hot with more
 SEARCH_MS=${SEARCH_MS:-500}
 touch server/queue.done
 while true; do
@@ -20,7 +20,7 @@ while true; do
   batch=$(sed -E 's/.*--batch ([^ ]+).*/\1/' <<<"$next")
   echo "$(date -Is) starting: $next"
   # shellcheck disable=SC2086
-  if $PY -u runner/simulate.py $next --workers "$WORKERS" --search-time-ms "$SEARCH_MS" >> "runs/$batch.out" 2>&1; then
+  if nice -n 10 $PY -u runner/simulate.py $next --workers "$WORKERS" --search-time-ms "$SEARCH_MS" >> "runs/$batch.out" 2>&1; then
     echo "$next" >> server/queue.done
     echo "$(date -Is) finished $batch; rebuilding the analysis"
     analysis/run_all.sh >> runs/analysis.out 2>&1 || echo "analysis failed: see runs/analysis.out"
