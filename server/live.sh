@@ -10,7 +10,8 @@ ROOT=$PWD
 [ -f server/live.env ] || { echo "run server/install-live.sh first"; exit 1; }
 # shellcheck disable=SC1091
 source server/live.env
-FORMAT=$(python3 -c "import json;print(json.load(open('data/ruleset.json'))['id'])")
+# the format to wait for: LIVE_FORMAT in server/live.env if set (server/live-format.sh), else the rule set the page uses
+FORMAT=${LIVE_FORMAT:-$(python3 -c "import json;print(json.load(open('data/ruleset.json'))['id'])")}
 CHAMP=$(python3 -c "import json;print(json.load(open('selfimprove/runs/evolve/state.json'))['champion'])")
 V="$ROOT/selfimprove/versions/$CHAMP"
 [ -d "$V/code/foul-play" ] && [ -d "$V/site" ] || { echo "the champion $CHAMP has no build under selfimprove/versions"; exit 1; }
