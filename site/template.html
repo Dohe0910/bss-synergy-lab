@@ -117,7 +117,7 @@ select{max-width:100%;min-width:0}
 <header class="top">
   <div>
     <h1>BSS Synergy <span>Lab</span></h1>
-    <p class="sub">Every Pokémon in Pokémon Champions, in random six-Pokémon teams with three brought to each battle after team preview. A Mega Stone is part of a Pokémon's set: it only becomes its Mega when it Mega Evolves in battle. Every battle is played by Foul Play, the open-source Showdown AI, on both sides. Use it to find which Pokémon win, and which teams fit together.</p>
+    <p class="sub">Every Pokémon in Pokémon Champions, in random six-Pokémon teams with three brought to each battle after team preview. A Mega Stone is part of a Pokémon's set: it only becomes its Mega when it Mega Evolves in battle. Every battle is played by Bocaj, built on the open-source Foul Play Showdown AI, on both sides. Use it to find which Pokémon win, and which teams fit together.</p>
   </div>
   <div class="fmt" id="fmt"></div>
 </header>
@@ -147,6 +147,8 @@ select{max-width:100%;min-width:0}
 /*FEAT*/
 
 const D = /*DATA*/null;
+// the bot that played the battles: its name and the exact version (model) behind this data
+const BOT = {name: 'Bocaj', model: 'gen0 · Foul Play 8f541f8 · poke-engine f7b147f (BSS build)'};
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
@@ -162,13 +164,13 @@ D.matchups.forEach(r => { MU[D.pokemon[r[0]].name + '|' + D.pokemon[r[1]].name] 
 const typeChips = n => `<span class="types">${(D.sets[n]?.types || []).map(t => `<span class="t" style="background:${TYPE[t]}">${t}</span>`).join('')}</span>`;
 const monBtn = n => `<button class="mon" data-scout="${esc(n)}">${esc(n)}</button>`;
 const ptsPill = s => `<span class="pill ${s > 0.5 ? 'pos' : s < -0.5 ? 'neg' : 'neu'}">${pts(s)}</span>`;
-// a Pokémon Foul Play almost never brings: its team's record is mostly its teammates', not its own
+// a Pokémon Bocaj almost never brings: its team's record is mostly its teammates', not its own
 const thin = p => p.pickRate < 0.05;
 const wrCell = w => `${pct(w)}<span class="wrbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, w * 100))}%"></i></span>`;
 const teamRange = () => { const v = D.pokemon.map(p => p.team).sort((a, b) => a - b), q = x => v[Math.floor(x * (v.length - 1))]; return q(0.05) === q(0.95) ? `${q(0.5)}` : `${q(0.05).toLocaleString()} to ${q(0.95).toLocaleString()}`; };
 const options = (sel) => names.map(n => `<option${n === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
-$('#fmt').innerHTML = `${D.battles.toLocaleString()} Foul Play battles · ${D.pokemonCount} Pokémon<br>${esc(D.format)}`;
+$('#fmt').innerHTML = `${D.battles.toLocaleString()} Bocaj battles · ${D.pokemonCount} Pokémon<br>${esc(D.format)}<br>Model: ${esc(BOT.model)}`;
 
 // ---------- team scoring (the fitted model, run in the browser)
 // A team member is {n: species, f: option}: option 0 is its normal sets, the others hold a Mega Stone.
@@ -310,7 +312,7 @@ function renderOverview() {
   const feats = D.features.slice().sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect)).slice(0, 6);
   $('#overview').innerHTML = `
   <div class="kpis">
-    <div class="kpi"><b>${D.battles.toLocaleString()}</b><span>battles played by Foul Play</span></div>
+    <div class="kpi"><b>${D.battles.toLocaleString()}</b><span>battles played by Bocaj</span></div>
     <div class="kpi"><b>${D.avgTurns.toFixed(1)}</b><span>average turns per battle</span></div>
     <div class="kpi"><b>${pct(D.closeShare, 0)}</b><span>close games (winner kept under 20% of total HP)</span></div>
     <div class="kpi"><b>${pct(D.sweepShare, 0)}</b><span>flawless wins (winner lost no HP at all)</span></div>
@@ -325,7 +327,7 @@ function renderOverview() {
       <p class="note">Turns until one side has no Pokémon left.</p></div>
     <div class="card"><h3>Highest team win rate</h3>
       <ul class="list">${byTeam.slice(0, 10).map(p => `<li><span>${monBtn(p.name)}${typeChips(p.name)}</span><span class="num" data-tip="Its team won ${pct(p.teamWinRate)} of ${p.team} battles">${wrCell(p.teamWinRate)}</span></li>`).join('')}</ul>
-      <p class="note">How often a team with it on the six won. Every Pokémon is on ${teamRange()} teams, so this is a fair comparison. Pokémon that Foul Play almost never brings (under 5% pick rate) are left out, because the team's record is not theirs.</p></div>
+      <p class="note">How often a team with it on the six won. Every Pokémon is on ${teamRange()} teams, so this is a fair comparison. Pokémon that Bocaj almost never brings (under 5% pick rate) are left out, because the team's record is not theirs.</p></div>
     <div class="card"><h3>What makes a team win</h3>
       <ul class="list">${feats.map(f => `<li><span data-tip="${esc(f.desc)}">${esc(f.label)}</span><span>${ptsPill(f.effect)}</span></li>`).join('')}</ul>
       <p class="note">Win-rate points for a team one step (one standard deviation) above average on that feature. Details on the Team synergy tab.</p></div>
@@ -343,11 +345,11 @@ function unusedNote() {
   const u = D.pokemon.filter(p => thin(p)).sort((a, b) => a.pickRate - b.pickRate || a.name.localeCompare(b.name));
   if (!u.length) return '';
   const weak = u.filter(p => p.atk <= 1);
-  return `<div class="warn"><b>${u.length} Pokémon are almost never brought</b> (under 5% pick rate): ${u.map(p => `${esc(p.name)} (${p.brought})`).join(', ')}.${weak.length ? ` ${weak.length === u.length ? 'All' : weak.length} of them have a set with ${weak.length === u.length ? 'at most one' : 'one or no'} attacking move, because the ladder statistics for them list mostly support moves. Foul Play leaves such a Pokémon on the bench, so this is a limit of the set, not a verdict on the species.` : ''} Their Team win % is marked † because it is mostly their teammates' record. Number in brackets: times brought out of about ${Math.round(D.pokemon.reduce((s, p) => s + p.team, 0) / D.pokemon.length)} battles.</div>`;
+  return `<div class="warn"><b>${u.length} Pokémon are almost never brought</b> (under 5% pick rate): ${u.map(p => `${esc(p.name)} (${p.brought})`).join(', ')}.${weak.length ? ` ${weak.length === u.length ? 'All' : weak.length} of them have a set with ${weak.length === u.length ? 'at most one' : 'one or no'} attacking move, because the ladder statistics for them list mostly support moves. Bocaj leaves such a Pokémon on the bench, so this is a limit of the set, not a verdict on the species.` : ''} Their Team win % is marked † because it is mostly their teammates' record. Number in brackets: times brought out of about ${Math.round(D.pokemon.reduce((s, p) => s + p.team, 0) / D.pokemon.length)} battles.</div>`;
 }
 function renderPokemon() {
   const el = $('#pokemon');
-  el.innerHTML = `<h2>Every Pokémon</h2><p class="lede">Every Pokémon is put on about the same number of teams (${teamRange()} battles each), so they are compared on equal battle counts. Team win % is how often its team won, whether or not it was brought. Win % when brought counts only the battles Foul Play chose to bring it to, so a Pokémon Foul Play usually leaves on the bench (a low pick rate) has few battles there. Pick rate is itself a signal: a low one means Foul Play rarely thought it was among the best three. Solo power and team fit come from the team synergy model and use every team it was on, so they are fairer than win rate for Pokémon that are rarely picked. Both are in win-rate points against an average opponent.</p>
+  el.innerHTML = `<h2>Every Pokémon</h2><p class="lede">Every Pokémon is put on about the same number of teams (${teamRange()} battles each), so they are compared on equal battle counts. Team win % is how often its team won, whether or not it was brought. Win % when brought counts only the battles Bocaj chose to bring it to, so a Pokémon Bocaj usually leaves on the bench (a low pick rate) has few battles there. Pick rate is itself a signal: a low one means Bocaj rarely thought it was among the best three. Solo power and team fit come from the team synergy model and use every team it was on, so they are fairer than win rate for Pokémon that are rarely picked. Both are in win-rate points against an average opponent.</p>
   <div class="controls"><label for="pq">Search <input type="search" id="pq" placeholder="Name or type"></label>
   <label for="pmin">Min. times brought <input type="number" id="pmin" value="0" min="0" step="5" style="width:90px"></label>
   <label><input type="checkbox" id="pmega"> Can Mega Evolve</label></div>${unusedNote()}<div id="ptbl"></div>`;
@@ -355,11 +357,11 @@ function renderPokemon() {
     {key: 'name', label: 'Pokémon', fmt: (v) => monBtn(v) + typeChips(v)},
     {key: 'teamWinRate', label: 'Team win %', num: true, tip: 'How often a team with it on the six won, whether it was brought or not. Marked † when it was brought in under 5% of those battles: then it is mostly its teammates\' record.', fmt: (v, r) => thin(r) ? `<span class="muted" data-tip="Brought in only ${r.brought} of its ${r.team} battles, so this is mostly its teammates' record">${pct(v)} †</span>` : wrCell(v)},
     {key: 'team', label: 'Teams', num: true, tip: 'Battles it was on the six for'},
-    {key: 'winRate', label: 'Win % when brought', num: true, tip: 'Only battles Foul Play chose to bring it to', fmt: (v, r) => r.brought ? `<span data-tip="95% lower bound ${pct(r.winRateLo, 0)}">${pct(v, 1)}</span>` : '<span class="muted" data-tip="Never brought, so there is nothing to measure">never brought</span>'},
+    {key: 'winRate', label: 'Win % when brought', num: true, tip: 'Only battles Bocaj chose to bring it to', fmt: (v, r) => r.brought ? `<span data-tip="95% lower bound ${pct(r.winRateLo, 0)}">${pct(v, 1)}</span>` : '<span class="muted" data-tip="Never brought, so there is nothing to measure">never brought</span>'},
     {key: 'wins', label: 'W', num: true}, {key: 'losses', label: 'L', num: true},
     {key: 'brought', label: 'Brought', num: true},
     {key: 'pickRate', label: 'Pick rate', num: true, fmt: v => pct(v, 0)},
-    {key: 'atk', label: 'Attack moves', num: true, tip: 'Most attacking moves in any of its sets. Foul Play almost never brings a Pokémon with fewer than two.', fmt: v => v <= 1 ? `<span class="down">${v}</span>` : v},
+    {key: 'atk', label: 'Attack moves', num: true, tip: 'Most attacking moves in any of its sets. Bocaj almost never brings a Pokémon with fewer than two.', fmt: v => v <= 1 ? `<span class="down">${v}</span>` : v},
     {key: 'solo', label: 'Solo power', num: true, tip: 'What it adds on its own, in win-rate points', fmt: (v, r) => v == null ? '–' : `<span class="${upDown(v)}" data-tip="95% range ${pts(v - 1.96 * r.soloSe)} to ${pts(v + 1.96 * r.soloSe)}">${pts(v)}</span>`},
     {key: 'fit', label: 'Team fit', num: true, tip: 'How much it improves the team around it, in win-rate points', fmt: (v, r) => v == null ? '–' : `<span class="${upDown(v)}" data-tip="95% range ${pts(v - 1.96 * r.fitSe)} to ${pts(v + 1.96 * r.fitSe)}">${pts(v)}</span>`},
     {key: 'avgMargin', label: 'Avg margin', num: true, fmt: v => sgn(v)},
@@ -383,7 +385,7 @@ function renderSynergy() {
   const teamLine = t => `<div class="team">${(t.forms || t.team).map((e, i) => { const m = FORM[e]; return `<span>${esc(t.team[i])}${m && optLabel(m) ? ' @ ' + esc(optLabel(m)) : ''}</span>`; }).join('')}</div>`;
   $('#synergy').innerHTML = `
   <h2>Team synergy</h2>
-  <p class="lede">Team synergy looks at the whole six instead of pairs: shared weaknesses, coverage, speed, hazards and removal, recovery, setup, status, pivots and the physical/special mix. The weights come from the Foul Play battles. Raw power (average base stats and bulk) is measured separately, so the team fit score is about how the six fit together and not how strong they are.</p>
+  <p class="lede">Team synergy looks at the whole six instead of pairs: shared weaknesses, coverage, speed, hazards and removal, recovery, setup, status, pivots and the physical/special mix. The weights come from the Bocaj battles. Raw power (average base stats and bulk) is measured separately, so the team fit score is about how the six fit together and not how strong they are.</p>
   <div class="card chart" style="margin-bottom:18px"><h3>Do teams with a better fit win more?</h3>
   <div class="grid3">${D.calibration.map(c => `<div><div style="font:600 13px var(--body);margin-bottom:4px">${esc(c.label)}</div>${quintChart(c)}</div>`).join('')}</div>
   <p class="note">Battles are split into fifths by each score. Each battle's score comes from a model that never saw that battle's teams. If a score matters, the dots rise from left to right. Lines are 95% ranges.</p></div>
@@ -503,7 +505,7 @@ function renderScout() {
   $('#scout').innerHTML = `<div class="controls"><label for="scsel">Pokémon <select id="scsel">${options(n)}</select></label></div>
   <h2>${esc(n)}${typeChips(n)}</h2>
   <p class="lede">${p ? `Brought ${p.brought.toLocaleString()} times ${p.brought ? ` · won ${pct(p.winRate)}` : ''} · picked ${pct(p.pickRate, 0)} of the time it was on a team · led ${pct(p.leadRate, 0)} of its games · average margin ${sgn(p.avgMargin)}${info.hasStone ? ` · held its Mega Stone in ${pct(p.stoneRate, 0)} of its games and Mega Evolved in ${pct(p.megaRate, 0)}` : ''}` : 'Not enough data yet.'}</p>
-  ${p && thin(p) ? `<div class="warn">Foul Play almost never brings it${p.atk <= 1 ? `: its set has ${p.atk === 0 ? 'no attacking move' : 'only one attacking move'}, so it has no way to take down an opponent` : ''}. Its team record (${pct(p.teamWinRate)}) is mostly its teammates', and its solo power and team fit come from teams it was on, not from its own battles.</div>` : ''}
+  ${p && thin(p) ? `<div class="warn">Bocaj almost never brings it${p.atk <= 1 ? `: its set has ${p.atk === 0 ? 'no attacking move' : 'only one attacking move'}, so it has no way to take down an opponent` : ''}. Its team record (${pct(p.teamWinRate)}) is mostly its teammates', and its solo power and team fit come from teams it was on, not from its own battles.</div>` : ''}
   ${megaForms.length ? `<p class="note" style="margin:-8px 0 14px">Can Mega Evolve in battle when holding ${megaForms.map(o => `${esc(o.label)} (into ${esc(o.megaName)}, ${o.megaTypes.map(esc).join('/')})`).join(' or ')}.${p && p.megaGames ? ` It won ${pct(p.megaWins / p.megaGames, 0)} of the ${p.megaGames} battles where it Mega Evolved.` : ''}</p>` : ''}
   ${p && p.solo != null ? `<div class="bd" style="max-width:720px">
     <div><b class="${upDown(p.solo)}">${pts(p.solo)}</b><span>Solo power (± ${(1.96 * p.soloSe).toFixed(1)})</span></div>
@@ -557,7 +559,7 @@ const fmtMult = m => m === 0 ? 'no damage' : (m === 0.5 ? '½' : String(m)) + '�
 // ---------- battle logs
 function renderBattles() {
   const el = $('#battles');
-  el.innerHTML = `<h2>Battle logs</h2><p class="lede">${D.samples.length} full battles picked at random from the ${D.battles.toLocaleString()}, half of them close, so you can check how Foul Play plays. Each side saw the other's six and brought three.</p>
+  el.innerHTML = `<h2>Battle logs</h2><p class="lede">${D.samples.length} full battles picked at random from the ${D.battles.toLocaleString()}, half of them close, so you can check how Bocaj plays. Each side saw the other's six and brought three.</p>
   <div class="controls"><label for="bsel">Battle <select id="bsel">${D.samples.map((b, i) => `<option value="${i}">#${esc(b.seed)}: ${esc(b.A.brought.join(', '))} vs ${esc(b.B.brought.join(', '))}</option>`).join('')}</select></label></div><div id="bview"></div>`;
   const hp = v => { const m = /^(\d+)\/(\d+)/.exec(v || ''); return m ? Math.round(100 * m[1] / m[2]) + '%' : /fnt|^0/.test(v || '') ? '0%' : v; };
   const draw = () => {
@@ -596,14 +598,14 @@ function renderMethod() {
   const sc = D.sourceCounts || {};
   $('#method').innerHTML = `<div class="card method"><h2>How this was made</h2>
   <h3>Format and mechanics</h3><p>Pokémon Champions Battle Stadium Singles, Regulation M-C, the current ranked singles format: level 50, bring six, see the opponent's six, choose three. Species Clause and Item Clause apply. Battles run on Pokémon Showdown's Champions engine on a local server, so Champions rules apply throughout: Stat Points instead of EVs and IVs, the Champions stat formula, Champions move changes, and one Mega Evolution per battle.</p>
-  <h3>The battle AI: Foul Play</h3><p>Both sides are played by Foul Play, the open-source Pokémon Showdown AI, with its Rust search engine. At team preview and on every turn it runs a Monte Carlo tree search over possible futures, guessing the opponent's hidden sets from usage statistics, and picks the move or switch that wins most often in its search. Here it searches for a fixed time per decision (${D.searchMs || 500} milliseconds), on the same computer for every battle in a batch. Both sides use the same version. It predicts switches and plays the long game far better than a simple damage-based AI, but it still plays below a top human.</p>
+  <h3>The battle AI: Bocaj</h3><p>Both sides are played by Bocaj, which is built on Foul Play, the open-source Pokémon Showdown AI, with its Rust search engine. At team preview and on every turn it runs a Monte Carlo tree search over possible futures, guessing the opponent's hidden sets from usage statistics, and picks the move or switch that wins most often in its search. Here it searches for a fixed time per decision (${D.searchMs || 500} milliseconds), on the same computer for every battle in a batch. Both sides use the same version: ${esc(BOT.model)}. This is Bocaj's starting version (generation 0). Bocaj's self-improvement loop runs separately, and none of these battles were played by an improved version. It predicts switches and plays the long game far better than a simple damage-based AI, but it still plays below a top human.</p>
   <h3>The roster and sets</h3><p>${D.pokemonCount} Pokémon: every species and form legal in Regulation M-C. Megas are not separate Pokémon. A Pokémon that has a Mega Evolution can be given its Mega Stone as its item, and it becomes the Mega only when it Mega Evolves in battle. The team builder draws six species evenly, then gives each one of its options evenly: a normal set or, where it has one, a set holding its Mega Stone (Charizard has three options: no stone, Charizardite X or Charizardite Y). Each option's default set comes from ${esc(D.setsFrom || 'Smogon ladder statistics')}: the most-used moves, item, ability, nature and Stat Points real players chose. A set keeps at least two attacking moves whenever players use two, and Choice item sets carry only attacks. A Pokémon holding a Mega Stone uses what players run on its Mega. Pokémon with too little ladder data use Smogon research sets or Showdown's Champions set lists. Each set's source is shown on the Scout tab. Every team is checked with Showdown's own validator. The team builder respects Item Clause and avoids two members doing the same one-per-team support job.</p>
-  <h3>Teams and battles</h3><p>Each team pair is two random six-Pokémon teams. Every pair is played twice with the seats swapped, so neither team gets an advantage from being player 1. Foul Play sees the opponent's six and picks its three. The first batches drew Pokémon with Mega Stones more often, so a balancing batch then dealt teams to the Pokémon with the fewest battles until every Pokémon had been on about the same number of teams (${teamRange()} battles each, for 90% of them). How often each one is <i>brought</i> is still Foul Play's choice, and that is part of the result.</p>
+  <h3>Teams and battles</h3><p>Each team pair is two random six-Pokémon teams. Every pair is played twice with the seats swapped, so neither team gets an advantage from being player 1. Bocaj sees the opponent's six and picks its three. The first batches drew Pokémon with Mega Stones more often, so a balancing batch then dealt teams to the Pokémon with the fewest battles until every Pokémon had been on about the same number of teams (${teamRange()} battles each, for 90% of them). How often each one is <i>brought</i> is still Bocaj's choice, and that is part of the result.</p>
   <h3>Team synergy</h3><p>Pair synergy, which scored two Pokémon at a time, is gone. With ${D.pokemonCount} Pokémon there are about 59,000 pairs and only a few battles each. It was also biased, because the AI chooses whom to bring. Team synergy asks one question of the whole six. For every battle, a model predicts the winner from three parts for each side: a strength number for every Pokémon (solo power), raw power (average base stats and bulk), and a team fit score built from 18 features of how the six are put together, each with its own weight. Strength numbers are shrunk toward zero so a Pokémon with few battles does not look extreme. The amount of shrinkage is chosen by cross-validation, holding out both battles of a team pair together.</p>
   <p>A Pokémon's team fit is how much it changes the team fit score of the team around it, averaged over ${D.randomTeams.toLocaleString()} random teams from the same builder. Team features describe the six as they are at team preview, in their normal forms, plus whether any of them holds a Mega Stone. The Team checker and Scout tabs run this same model in your browser, on each option's default set.</p>
   <h3>Reading the numbers</h3><ul>
-  <li><b>Team win %</b> is the record of every team it was on, brought or not. For a Pokémon Foul Play almost never brings, it is mostly its teammates' record (marked †).</li>
-  <li><b>Win rate</b> counts battles the Pokémon was brought to. It flatters Pokémon that are brought selectively, since Foul Play picks them for good matchups.</li>
+  <li><b>Team win %</b> is the record of every team it was on, brought or not. For a Pokémon Bocaj almost never brings, it is mostly its teammates' record (marked †).</li>
+  <li><b>Win rate</b> counts battles the Pokémon was brought to. It flatters Pokémon that are brought selectively, since Bocaj picks them for good matchups.</li>
   <li><b>Points</b> are win-rate points against an average opponent. One unit of the model's logit is about 25 points near 50%.</li>
   <li><b>Margin</b> is the winner's remaining HP across its three Pokémon. Under 20% counts as a close game.</li>
   <li>${D.battles.toLocaleString()} battles cannot pin down ${D.pokemonCount} Pokémon. Most solo and fit values have 95% ranges that cross zero. More battles narrow them.</li>
