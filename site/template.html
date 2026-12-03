@@ -510,11 +510,44 @@ function renderScout() {
   <div class="grid2">
     <div class="card"><h3>Best partners</h3><ul class="list">${best.map(x => `<li><span>${withOpt(x.o)}</span><span>${ptsPill(x.s)}</span></li>`).join('')}</ul><p class="note">Partners that raise the team fit score of a team with ${esc(n)} the most, compared with an average partner. Win-rate points, from the team synergy model.</p></div>
     <div class="card"><h3>Worst partners</h3><ul class="list">${worst.map(x => `<li><span>${withOpt(x.o)}</span><span>${ptsPill(x.s)}</span></li>`).join('')}</ul><p class="note">Usually Pokémon that share its weaknesses.</p></div>
-    <div class="card"><h3>Beats</h3><ul class="list">${good.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul><p class="note">Win rate when both were brought to the same battle, 5 or more battles. Small samples: treat these as hints.</p></div>
-    <div class="card"><h3>Struggles against</h3><ul class="list">${bad.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul></div>
+    <div class="card"><h3>Beats (in battles)</h3><ul class="list">${good.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul><p class="note">Win rate when both were brought to the same battle, 5 or more battles. Small samples: treat these as hints.</p></div>
+    <div class="card"><h3>Counters</h3><ul class="list">${typeCounters(n, 'counters').map(x => `<li><span>${monBtn(x.y)}${typeChips(x.y)}</span><span class="num">hits ${fmtMult(x.atk)} · takes ${fmtMult(x.bk)}</span></li>`).join('') || '<li>No clean counter by typing.</li>'}</ul><p class="note">Pokémon that hit ${esc(n)} super effectively with a move or a same-type attack, and take no more than neutral damage from its best attack back. Worked out from the type chart alone (normal form of each, abilities that give an immunity counted), so it holds even where few battles exist. Battle results are on the cards beside it.</p></div>
+    <div class="card"><h3>${esc(n)} counters</h3><ul class="list">${typeCounters(n, 'counters_for').map(x => `<li><span>${monBtn(x.y)}${typeChips(x.y)}</span><span class="num">hits ${fmtMult(x.atk)} · takes ${fmtMult(x.bk)}</span></li>`).join('') || '<li>No clean counter by typing.</li>'}</ul><p class="note">Pokémon it hits super effectively while taking no more than neutral damage back. Numbers are the damage multipliers of the best attack each way.</p></div>
+    <div class="card"><h3>Struggles against (in battles)</h3><ul class="list">${bad.map(x => `<li><span>${monBtn(x.o)}</span><span class="num">${pct(x.w, 0)} of ${x.g}</span></li>`).join('') || '<li>Not enough battles yet.</li>'}</ul></div>
   </div>`;
   $('#scsel').onchange = e => { scoutSel = e.target.value; renderScout(); };
 }
+
+
+// ---------- counters: who beats whom on typing alone (normal form of each Pokémon, from the type chart)
+const mult = (def, atkType) => {
+  if (def.imm === atkType) return 0;
+  let m = 1;
+  for (const t of def.t) { const c = D.chart[t][atkType]; m *= c === 1 ? 2 : c === 2 ? 0.5 : c === 3 ? 0 : 1; }
+  return m;
+};
+// best damage multiplier a hits b for, counting the 1.5x same-type bonus; null when it has no attacking move
+const bestHit = (a, b) => {
+  if (!a.dmg.length) return null;
+  let best = 0;
+  for (const t of a.dmg) best = Math.max(best, mult(b, t) * (a.stab.includes(t) ? 1.5 : 1));
+  return best;
+};
+const attrs = n => D.sets[n].forms[0].a;
+// counters of x: Pokémon that hit x super effectively and take no more than neutral damage back
+function typeCounters(x, dir) {
+  const ax = attrs(x), out = [];
+  for (const y of names) {
+    if (species(y) === species(x)) continue;
+    const ay = attrs(y), atk = dir === 'counters' ? bestHit(ay, ax) : bestHit(ax, ay), back = dir === 'counters' ? bestHit(ax, ay) : bestHit(ay, ax);
+    if (atk == null || atk < 2) continue;
+    const bk = back == null ? 0 : back;
+    if (bk > 1.5) continue;
+    out.push({y, atk, bk, score: Math.log2(atk) - Math.log2(Math.max(bk, 0.25)) + ((dir === 'counters' ? ay : ax).spe >= (dir === 'counters' ? ax : ay).spe ? 0.3 : 0) + (dir === 'counters' ? ay.bulk : ax.bulk) / 2000});
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+const fmtMult = m => m === 0 ? 'no damage' : (m === 0.5 ? '½' : String(m)) + '×';
 
 // ---------- battle logs
 function renderBattles() {
