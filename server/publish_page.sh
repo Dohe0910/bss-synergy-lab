@@ -17,6 +17,6 @@ if git diff --cached --quiet; then
 fi
 n=$(wc -l < analysis/battles.jsonl)
 git commit -q -m "Page data update: $n battles ($(date -u +%Y-%m-%d))"
-git pull -q --rebase -X theirs
+git pull -q --rebase --autostash -X theirs
 git push -q
 echo "pushed: $n battles"
