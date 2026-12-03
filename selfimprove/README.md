@@ -1,4 +1,4 @@
-# Foul Play self-improvement (free)
+# Bocaj: the Foul Play self-improvement AI (free)
 
 Foul Play, an open-source Pokémon Showdown battle AI, plays itself on your own Pokémon Showdown
 server and improves its own source code. A free coding agent studies the games Foul Play lost through

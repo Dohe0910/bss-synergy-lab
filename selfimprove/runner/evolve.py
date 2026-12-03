@@ -67,8 +67,8 @@ def save_state(s):
 
 
 def write_log_md(s):
-    lines = ["# Self-improvement log", "",
-             f"Current champion: **{s['champion']}** (generation {s['champion_gen']}).", "",
+    lines = ["# Bocaj: self-improvement log", "",
+             f"Bocaj's current champion: **{s['champion']}** (generation {s['champion_gen']}).", "",
              "| # | Change | Result | Elo vs champion (95% CI) | Games | Think time cand/champ (s) |",
              "|---|---|---|---|---|---|"]
     for h in s["history"]:

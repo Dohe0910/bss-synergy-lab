@@ -1,6 +1,6 @@
-# Self-improvement log
+# Bocaj: self-improvement log
 
-Current champion: **cand02** (generation 2).
+Bocaj's current champion: **cand02** (generation 2).
 
 | # | Change | Result | Elo vs champion (95% CI) | Games | Think time cand/champ (s) |
 |---|---|---|---|---|---|
