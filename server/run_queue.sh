@@ -20,7 +20,7 @@ while true; do
   batch=$(sed -E 's/.*--batch ([^ ]+).*/\1/' <<<"$next")
   echo "$(date -Is) starting: $next"
   # shellcheck disable=SC2086
-  if nice -n 10 $PY -u runner/simulate.py $next --workers "$WORKERS" --search-time-ms "$SEARCH_MS" >> "runs/$batch.out" 2>&1; then
+  if nice -n 10 $PY -u runner/simulate.py --workers "$WORKERS" --search-time-ms "$SEARCH_MS" $next >> "runs/$batch.out" 2>&1; then
     echo "$next" >> server/queue.done
     echo "$(date -Is) finished $batch; rebuilding the analysis"
     analysis/run_all.sh >> runs/analysis.out 2>&1 || echo "analysis failed: see runs/analysis.out"
