@@ -96,8 +96,8 @@ not affiliated with or endorsed by them.
 
 `server/install-live.sh` sets Bocaj's current champion up to play on the real Pokémon Showdown from this server, one game at a
 time. It asks for the bot account's name and password (kept only in `server/live.env`, never in GitHub) and installs the
-`bss-live` service without starting it. Showdown staff require bots to be **registered** first: log in as the bot on
-play.pokemonshowdown.com, type `/ht`, choose "Something else", then "I want to register my bot", and wait for approval. Then
-`sudo systemctl start bss-live`. It accepts challenges in the current format; to also search the ladder (only after
-registration; players must opt in to play bots) set `LIVE_MODE=search_ladder` in `server/live.env`. It restarts every night and
-after a season switch, so it always plays the newest champion under the current rules.
+`bss-live` service without starting it; start it with `sudo systemctl start bss-live`. It accepts challenges in the current
+format, so anyone can challenge the account directly. A Showdown admin confirmed (2026-12-03) that a bot that only accepts
+challenges does not need to be registered. **Searching the ladder is different:** it needs staff registration first (type `/ht`
+on Showdown), and players must opt in to play bots, so never set `LIVE_MODE=search_ladder` in `server/live.env` before that.
+It restarts every night and after a season switch, so it always plays the newest champion under the current rules.
