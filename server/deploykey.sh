@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Lets this server keep running "git pull" after the GitHub repo is made PRIVATE, using a read-only deploy key.
+# Gives this server its own key for the GitHub repo: it can pull (also after the repo is made private) and push
+# the page updates (server/publish_page.sh).
 #   step 1:  server/deploykey.sh          makes the key and prints its public half
-#   step 2:  add that line on GitHub (Settings > Deploy keys), write access OFF
+#   step 2:  add that line on GitHub (Settings > Deploy keys), with 'Allow write access' ticked
 #   step 3:  server/deploykey.sh finish   switches this copy to the key and tests a pull
 set -e
 KEY=$HOME/.ssh/bss_deploy
@@ -14,7 +15,7 @@ if [ "${1:-}" != finish ]; then
   cat "$KEY.pub"
   echo
   echo "On GitHub: repository bss-synergy-lab > Settings > Deploy keys > Add deploy key."
-  echo "Paste the line, leave 'Allow write access' OFF, press Add key."
+  echo "Paste the line, TICK 'Allow write access' (the server pushes the page updates), press Add key."
   echo "Then run:  server/deploykey.sh finish"
   exit 0
 fi
@@ -33,4 +34,4 @@ CFG
 fi
 cd "$(dirname "$0")/.."
 git remote set-url origin git@github-bss:Dohe0910/bss-synergy-lab.git
-git fetch && echo "OK: git pull now works with the deploy key. You can make the repository private."
+git fetch && git push --dry-run -q && echo "OK: pull and push work with the deploy key. You can make the repository private."
