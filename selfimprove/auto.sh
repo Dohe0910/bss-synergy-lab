@@ -32,6 +32,11 @@ MODELS=$(printf '%s\n' ${GEMINI_MODELS:-$DEFAULT_MODELS} | awk '!seen[$0]++')
 while true; do
   if [ -n "${GEMINI_API_KEY:-}" ] && [ -x agents/aider-venv/bin/aider ]; then
     for m in $MODELS; do
+      # quick check first: a busy or used-up model is skipped at once instead of being retried for minutes
+      code=$(curl -s -o /dev/null --max-time 30 -w "%{http_code}" -H "x-goog-api-key: $GEMINI_API_KEY" \
+        -H "Content-Type: application/json" -d '{"contents":[{"parts":[{"text":"hi"}]}]}' \
+        "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent")
+      if [ "$code" != "200" ]; then echo "$(date -Is) skipping gemini/$m (status $code)"; continue; fi
       echo "$(date -Is) agent: aider gemini/$m"
       run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "gemini/$m"; rc=$?
       [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
@@ -47,6 +52,6 @@ while true; do
     run_guarded $RUN --iterations 1000 --workers "$W" --wait-on-quota 0 --agent aider --agent-model "$GROQ_MODEL"; rc=$?
     [ "$rc" -eq 0 ] && { echo "$(date -Is) all iterations finished"; exit 0; }
   fi
-  echo "$(date -Is) every free quota is used up or unreachable: waiting one hour"
-  sleep "${WAIT_SECONDS:-3600}"
+  echo "$(date -Is) every free quota is used up or unreachable: waiting 10 minutes, then checking every model again"
+  sleep "${WAIT_SECONDS:-600}"
 done
