@@ -22,3 +22,4 @@ server/.ntfy_topic
 runs/rulewatch.out
 runs/trules/
 data/*.previous.json
+server/queue.auto
