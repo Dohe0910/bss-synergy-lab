@@ -17,6 +17,8 @@ V="$ROOT/selfimprove/versions/$CHAMP"
 TEAMS="$ROOT/selfimprove/live-teams"
 tools/make_live_teams.sh "$TEAMS" 20 || echo "could not make new teams; using the old ones"
 ls "$TEAMS"/team*.txt >/dev/null
+# wait for the connection (the service restarts this script, so a drop only pauses the bot)
+until curl -fsS -m 15 -o /dev/null https://play.pokemonshowdown.com/; do echo "$(date -Is) no connection to Showdown; waiting"; sleep 30; done
 echo "$(date -Is) Bocaj live: $LIVE_USER plays $FORMAT as $CHAMP ($LIVE_MODE)"
 cd "$V/code/foul-play"
 export PYTHONPATH="$V/site" FP_MCTS_ITERATIONS=20000

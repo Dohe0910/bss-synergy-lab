@@ -27,7 +27,12 @@ git pull -q --rebase --autostash -X theirs >/dev/null 2>&1 || true
 [ "$(git rev-parse HEAD)" = "$before" ] || exec "$0" "$@"
 
 [ -d ps/.git ] || { log "ps/ (Showdown) is not installed here"; exit 1; }
-git -C ps fetch -q origin master 2>/dev/null || { log "could not reach GitHub; trying again next time"; exit 0; }
+ok=0
+for i in 1 2 3 4 5 6; do
+  git -C ps fetch -q origin master 2>/dev/null && { ok=1; break; }
+  log "could not reach GitHub (try $i of 6); waiting 10 minutes"; sleep 600
+done
+[ "$ok" = 1 ] || { log "no connection for an hour; trying again tomorrow night"; exit 0; }
 if ! NEW=$(git -C ps show origin/master:config/formats.ts | python3 tools/current_bss.py); then
   notify "Could not read Showdown's format list (it may have changed shape). Nothing was changed. Ask Claude to look at server/rulewatch.sh."
   exit 1
