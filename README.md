@@ -12,7 +12,7 @@ The page (`site/template.html`, built into `site/index.html`) has an overview, a
 a team checker, a scouting tab (best partners, counters, matchups), sample battle logs and a method note.
 
 - It is a single static file. `docs/index.html` is the copy that gets served.
-- Every 3 days the server rebuilds it from all battles, checks it (`tools/check_page.py`) and pushes it.
+- Every day the server rebuilds it from all battles, checks it (`tools/check_page.py`) and pushes it.
   The web host then publishes the new version by itself. Nothing needs doing by hand.
 - Two banner spaces (top and bottom) are built in. To show ads, put the ad code for each slot into the `ADS`
   object near the end of `site/template.html`, then run `server/refresh_page.sh` on the server.
@@ -54,7 +54,7 @@ After a reboot or power cut the services start by themselves and each batch carr
 it stopped. New Showdown replays are collected every day at 03:17.
 
 Page publishing from the server needs a GitHub deploy key with write access: `server/deploykey.sh`, add the
-key on GitHub, then `server/deploykey.sh finish` and `server/install-publish.sh` (a timer: every 3 days at
+key on GitHub, then `server/deploykey.sh finish` and `server/install-publish.sh` (a timer: every day at
 02:00 UTC). `server/publish_page.sh` does the same thing on demand; `server/refresh_page.sh` only rebuilds the
 page after a template change.
 

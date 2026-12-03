@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds the BSS Synergy Lab page from every battle played so far and pushes the results and the built page
 # to GitHub. The web host (Cloudflare Pages) serves docs/ from this repository, so the web page updates itself after the push.
-# Runs every 3 days from bss-publish.timer (see install-publish.sh); safe to run by hand: server/publish_page.sh
+# Runs every day from bss-publish.timer (see install-publish.sh); safe to run by hand: server/publish_page.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"

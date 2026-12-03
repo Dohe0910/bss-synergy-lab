@@ -18,10 +18,10 @@ Nice=10
 UNIT
 sudo tee /etc/systemd/system/bss-publish.timer >/dev/null <<UNIT
 [Unit]
-Description=BSS Synergy Lab page rebuild every 3 days
+Description=BSS Synergy Lab page rebuild every day
 
 [Timer]
-OnCalendar=*-*-01/3 02:00:00 UTC
+OnCalendar=*-*-* 02:00:00 UTC
 Persistent=true
 
 [Install]
