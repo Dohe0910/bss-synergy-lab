@@ -34,8 +34,12 @@ import json, os
 json.dump({"id": os.environ["ID"], "name": os.environ["NAME"], "short": os.environ["SHORT"], "sets": os.environ["SETS"]},
           open("data/ruleset.json", "w"), indent=1, ensure_ascii=False)
 PY
+# the bot that plays the new rules is the champion at this moment, written down by name so that both batches use the SAME
+# bot even if the self-improvement loop crowns a new champion in between (change the name by hand to switch bots)
+CHAMP=$(python3 -c "import json;print(json.load(open('selfimprove/runs/evolve/state.json'))['champion'])" 2>/dev/null || echo champion)
+[ -d "selfimprove/versions/$CHAMP" ] || CHAMP=champion
 { echo; echo "# New rule set $SHORT ($ID): the page starts again from these batches"
-  echo "--batch ${SUFFIX}-a01 --pairs 300 --seed 1 --focus data/focus.txt --version champion --workers 2"
-  echo "--batch ${SUFFIX}-a02 --pairs 4000 --seed 2 --version champion --workers 2"; } >> server/queue.txt
-echo "Rule set is now $ID ($SHORT). Set pool starts from $SETS."
+  echo "--batch ${SUFFIX}-a01 --pairs 300 --seed 1 --focus data/focus.txt --version $CHAMP --workers 2"
+  echo "--batch ${SUFFIX}-a02 --pairs 4000 --seed 2 --version $CHAMP --workers 2"; } >> server/queue.txt
+echo "Rule set is now $ID ($SHORT). Set pool starts from $SETS. Bot for the new rules: $CHAMP."
 echo "Next: tools/update_sets.sh (refresh the sets), commit and push, then on the server: git pull && sudo systemctl restart bss-battles"
