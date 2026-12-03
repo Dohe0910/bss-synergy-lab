@@ -1,0 +1,20 @@
+600 battles collected (0 without a winner left out)
+600 battles, 261 Pokémon. Cross-validated gain over a coin flip (thousandths of log-loss):
+  Seat only (who is player 1)        -1.3 ± 0.7
+  Pokémon strength                   -2.1 ± 0.8
+  Raw stats (base stats, bulk)        1.9 ± 4.8
+  Team fit (composition)             -4.2 ± 1.8
+  Raw stats + team fit               -1.9 ± 5.0
+  Everything together                -2.9 ± 5.0
+  Team fit on top of raw stats        -3.7 ± 1.3
+site/index.html: 0.69 MB, 600 battles, 261 Pokémon, 317 matchups, 60 logs
+8600 battles collected (0 without a winner left out)
+8600 battles, 261 Pokémon. Cross-validated gain over a coin flip (thousandths of log-loss):
+  Seat only (who is player 1)        -0.0 ± 0.1
+  Pokémon strength                   13.2 ± 2.1
+  Raw stats (base stats, bulk)        7.2 ± 1.3
+  Team fit (composition)              5.3 ± 1.1
+  Raw stats + team fit               10.7 ± 1.6
+  Everything together                17.3 ± 1.9
+  Team fit on top of raw stats         3.5 ± 1.0
+site/index.html: 1.01 MB, 8600 battles, 261 Pokémon, 25628 matchups, 60 logs
