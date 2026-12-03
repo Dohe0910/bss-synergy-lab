@@ -35,9 +35,13 @@ new rules the nightly update leaves the last page up. Battles for the page are p
 
 **This happens by itself.** `server/rulewatch.sh` runs every night at 01:00 UTC (installed with `server/install-rulewatch.sh`).
 It reads Pokémon Showdown's own format list, where past regulations are hidden with `searchShow: false`. When the current
-Champions BSS regulation is newer than ours, it updates Showdown, plays a short trial, runs the two commands below, pushes,
-and sends a phone alert through the free ntfy app. If any step fails it puts everything back and sends an alert instead.
-`DRY=1 server/rulewatch.sh` only checks.
+Champions BSS regulation is newer than ours, it then asks the **public** Showdown server (`tools/public_formats.py`, which reads
+the format list every visitor receives, with no login) whether that regulation can be searched for yet. New formats reach GitHub
+before the public server, so it waits, and checks again the next night, until the public server offers it. If the public server
+cannot be read it changes nothing and sends an alert. Once both agree it updates Showdown, plays a short trial, runs the two
+commands below, pushes, and sends a phone alert through the free ntfy app. If any step fails it puts everything back and sends
+an alert instead. `DRY=1 server/rulewatch.sh` only checks. To see what the public server offers right now:
+`foul-play/venv/bin/python tools/public_formats.py --list`.
 
 Forms that play the same are shown as one Pokémon (`data/form_groups.json`, e.g. Squawkabilly Green/Blue and Yellow/White).
 

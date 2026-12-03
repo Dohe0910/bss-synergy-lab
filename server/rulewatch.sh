@@ -2,7 +2,10 @@
 # Rule-set watcher (runs every day, see server/install-rulewatch.sh).
 # Pokémon Showdown lists every format in config/formats.ts and hides past regulations with "searchShow: false".
 # This script reads Showdown's newest list from GitHub. If the current Champions BSS regulation is newer than the one
-# in data/ruleset.json, it switches by itself:
+# in data/ruleset.json, it then asks the PUBLIC Showdown server (tools/public_formats.py) whether players can search for
+# that regulation yet. GitHub gets new formats before the public server does, so it only switches once the public server
+# offers the new regulation too; until then it waits and checks again the next night. If the public server cannot be read
+# it changes nothing. When both agree, it switches by itself:
 #   1. pauses the battle queue
 #   2. updates the local Showdown to the newest version and restarts it
 #   3. plays a 2-pair trial under the new rules with Bocaj's champion
@@ -40,9 +43,32 @@ fi
 NEW_ID=${NEW%%$'\t'*}; NEW_SHORT=${NEW#*$'\t'}
 CUR_ID=$(python3 -c "import json;print(json.load(open('data/ruleset.json'))['id'])")
 if [ "$NEW_ID" = "$CUR_ID" ]; then log "rules unchanged: $CUR_ID"; exit 0; fi
-if [ "${DRY:-0}" = 1 ]; then log "DRY RUN: Showdown's current format is $NEW_ID ($NEW_SHORT); we play $CUR_ID. A real run would switch."; exit 0; fi
 
-notify "New season: Showdown now uses $NEW_SHORT ($NEW_ID), we play $CUR_ID. Switching now."
+# GitHub has something newer. Is it live on the public server (where players and the live bot can actually use it)?
+PUBPY=foul-play/venv/bin/python; [ -x "$PUBPY" ] || PUBPY=python3
+PUB=""
+for i in 1 2 3 4; do
+  PUB=$("$PUBPY" tools/public_formats.py ${PUBFMT_FILE:+--file "$PUBFMT_FILE"}) && break
+  PUB=""; [ "$i" = 4 ] && break
+  log "could not read the public Showdown server's format list (try $i of 4); waiting ${PUB_WAIT:-300} seconds"; sleep "${PUB_WAIT:-300}"
+done
+if [ -z "$PUB" ]; then
+  notify "GitHub has $NEW_SHORT but the public Showdown server could not be read (4 tries). Nothing was changed; still playing $CUR_ID. Trying again tomorrow night."
+  exit 0
+fi
+IFS=$'\t' read -r PUB_KIND PUB_ID PUB_SHORT <<<"$PUB"
+if [ "$PUB_KIND" != OK ] || [ "$PUB_ID" != "$NEW_ID" ]; then
+  case "$PUB_KIND" in
+    NONE) WHAT="lists no Champions BSS format for search yet" ;;
+    OK)   WHAT="still offers $PUB_ID" ;;
+    *)    WHAT="lists several Champions BSS formats ($PUB_ID)" ;;
+  esac
+  log "WAITING: Showdown's code on GitHub has $NEW_SHORT ($NEW_ID) but the public server $WHAT. Not switching; still playing $CUR_ID."
+  exit 0
+fi
+if [ "${DRY:-0}" = 1 ]; then log "DRY RUN: GitHub and the public Showdown server both offer $NEW_ID ($NEW_SHORT); we play $CUR_ID. A real run would switch."; exit 0; fi
+
+notify "New season: the public Showdown server now offers $NEW_SHORT ($NEW_ID), we play $CUR_ID. Switching now."
 OLD_PS=$(git -C ps rev-parse HEAD)
 STEP=""
 restore() {
