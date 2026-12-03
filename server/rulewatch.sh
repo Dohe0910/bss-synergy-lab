@@ -77,4 +77,5 @@ git add data/ruleset.json data/sets_*.json data/set_changes_*.csv server/queue.t
 git commit -qm "New rule set $NEW_SHORT ($NEW_ID), switched by server/rulewatch.sh" || restore
 git pull -q --rebase --autostash -X theirs && git push -q || log "push failed; the switch is done here and will be pushed by the next page rebuild"
 sudo -n systemctl start bss-battles
+sudo -n systemctl try-restart bss-live 2>/dev/null || true   # the live bot plays the new format from now on
 notify "Switched to $NEW_SHORT. Bocaj's champion is playing the first batches; the page keeps the $CUR_ID data until 500 new battles exist, then starts again."

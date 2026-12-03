@@ -91,3 +91,13 @@ graceful offline data loading, a Mega sampling fix), poke-engine `f7b147f1` buil
 
 Pokémon and related names belong to Nintendo, Game Freak and The Pokémon Company. This is a fan research project,
 not affiliated with or endorsed by them.
+
+## Bocaj on the real Showdown
+
+`server/install-live.sh` sets Bocaj's current champion up to play on the real Pokémon Showdown from this server, one game at a
+time. It asks for the bot account's name and password (kept only in `server/live.env`, never in GitHub) and installs the
+`bss-live` service without starting it. Showdown staff require bots to be **registered** first: log in as the bot on
+play.pokemonshowdown.com, type `/ht`, choose "Something else", then "I want to register my bot", and wait for approval. Then
+`sudo systemctl start bss-live`. It accepts challenges in the current format; to also search the ladder (only after
+registration; players must opt in to play bots) set `LIVE_MODE=search_ladder` in `server/live.env`. It restarts every night and
+after a season switch, so it always plays the newest champion under the current rules.

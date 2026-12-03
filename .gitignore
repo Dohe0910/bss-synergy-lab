@@ -23,3 +23,5 @@ runs/rulewatch.out
 runs/trules/
 data/*.previous.json
 server/queue.auto
+server/live.env
+selfimprove/live-teams/
