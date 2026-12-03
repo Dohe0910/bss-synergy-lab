@@ -21,6 +21,11 @@ notify() {
   [ -n "$t" ] && curl -fsS -m 20 -H "Title: Bocaj rule watcher" -d "$*" "https://ntfy.sh/$t" >/dev/null 2>&1 || true
 }
 
+# always run the newest version of the scripts: pull first, and if anything changed start over with the new copy
+before=$(git rev-parse HEAD)
+git pull -q --rebase --autostash -X theirs >/dev/null 2>&1 || true
+[ "$(git rev-parse HEAD)" = "$before" ] || exec "$0" "$@"
+
 [ -d ps/.git ] || { log "ps/ (Showdown) is not installed here"; exit 1; }
 git -C ps fetch -q origin master 2>/dev/null || { log "could not reach GitHub; trying again next time"; exit 0; }
 if ! NEW=$(git -C ps show origin/master:config/formats.ts | python3 tools/current_bss.py); then
@@ -43,7 +48,7 @@ restore() {
     git -C ps checkout -q "$OLD_PS" && (cd ps && npm install --no-audit --no-fund --loglevel=error && node build) >/dev/null 2>&1
     sudo -n systemctl restart bss-showdown
   fi
-  rm -rf runs/trules
+  rm -rf runs/trules "selfimprove/shared_data/pkmn_sets_cache/$NEW_ID" "selfimprove/shared_data/smogon_stats_cache/$NEW_ID-0.json"
   sleep 15; sudo -n systemctl start bss-battles
   exit 1
 }
@@ -68,7 +73,7 @@ tools/new_ruleset.sh "$NEW_ID" "$NEW_SHORT" || restore
 tools/update_sets.sh || log "set refresh failed (Smogon statistics not reachable?); starting from the previous sets"
 sed -i -E "s/^PS_COMMIT=[0-9a-f]+/PS_COMMIT=$(git -C ps rev-parse HEAD)/" server/setup.sh
 STEP="committing and pushing"
-git add data/ruleset.json data/sets_*.json data/set_changes_*.csv server/queue.txt server/setup.sh 2>/dev/null
+git add data/ruleset.json data/sets_*.json data/set_changes_*.csv server/queue.txt server/setup.sh selfimprove/shared_data 2>/dev/null
 git commit -qm "New rule set $NEW_SHORT ($NEW_ID), switched by server/rulewatch.sh" || restore
 git pull -q --rebase --autostash -X theirs && git push -q || log "push failed; the switch is done here and will be pushed by the next page rebuild"
 sudo -n systemctl start bss-battles
