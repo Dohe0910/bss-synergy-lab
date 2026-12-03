@@ -17,6 +17,22 @@ a team checker, a scouting tab (best partners, counters, matchups), sample battl
 - Two banner spaces (top and bottom) are built in. To show ads, put the ad code for each slot into the `ADS`
   object near the end of `site/template.html`, then run `server/refresh_page.sh` on the server.
 
+### Which battles the page counts
+
+The page holds **every battle played under the current rule set**, from every day and every bot version, and keeps adding
+to them each night (the page lists how many battles each version played). It starts again from zero **only when the rules
+change**. The current rules are in `data/ruleset.json`; every batch remembers the rules it was played under, so older
+battles stay in `runs/` but are not counted once the rules change. To start a new rule set:
+
+```
+tools/new_ruleset.sh gen9championsbssregmd "Regulation M-D"      # a Showdown format id, and its short name
+tools/update_sets.sh                                             # refresh the set pool from Smogon's statistics
+```
+
+then commit, push, and on the server `git pull && sudo systemctl restart bss-battles`. Until 500 battles exist under the
+new rules the nightly update leaves the last page up. Battles for the page are played by Bocaj's current champion
+(`--version champion` in `server/queue.txt`; the original is `gen0`).
+
 ### Hosting (Cloudflare Pages, free)
 
 The repository is private, so GitHub Pages is not used. Cloudflare Pages serves the `docs/` folder:

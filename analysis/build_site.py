@@ -15,7 +15,8 @@ battles = [json.loads(l) for l in open(os.path.join(A, "battles.jsonl"))]
 rep = json.load(open(os.path.join(A, "team_report.json")))
 model = json.load(open(os.path.join(A, "model.json")))
 sd = json.load(open(os.path.join(A, "site_data.json")))
-sets_meta = json.load(open(os.path.join(ROOT, "data", "sets_regmc.json")))
+rules = json.load(open(os.path.join(ROOT, "data", "ruleset.json")))   # the rule set being played now
+sets_meta = json.load(open(os.path.join(ROOT, rules["sets"])))
 
 
 def wilson_lo(w, n, z=1.96):
@@ -116,10 +117,11 @@ for b in pick:
 src = {p["name"]: p["source"] for p in pokemon}
 D = {
     "battles": n, "pairs": rep["overview"]["pairs"], "pokemonCount": len(pokemon),
-    "format": "Pokémon Champions Battle Stadium Singles, Regulation M-C",
+    "format": rules["name"], "rulesShort": rules["short"],
     "setsFrom": f"Smogon's ladder statistics for {sets_meta.get('statsMonth', '')}",
-    "model": max(set(b.get("model", "gen0") for b in battles), key=lambda v: sum(b.get("model", "gen0") == v for b in battles)),
-    "modelGen": next((b.get("model_gen") for b in battles if b.get("model_gen") is not None), None),
+    "botVersions": [{"model": m, "gen": next((b.get("model_gen") for b in battles if b.get("model", "gen0") == m and b.get("model_gen") is not None), 0 if m == "gen0" else None),
+                "battles": sum(b.get("model", "gen0") == m for b in battles)}
+               for m in sorted(set(b.get("model", "gen0") for b in battles), key=lambda m: (m != "gen0", m))],
     "searchIter": next((b.get("search_iterations") for b in battles if b.get("search_iterations")), None),
     "searchMs": max(set(b.get("search_time_ms", 500) for b in battles), key=lambda v: sum(b.get("search_time_ms") == v for b in battles)),
     "avgTurns": round(sum((b["turns"] or 0) for b in battles) / n, 2),

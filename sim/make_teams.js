@@ -18,7 +18,8 @@ const {Dex, Teams, TeamValidator} = require(path.join(ROOT, 'ps', 'dist', 'sim')
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) =>
   x.startsWith('--') ? [...a, [x.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]] : a, []));
-const FORMAT = args.format || 'gen9championsbssregmc';
+const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ruleset.json'), 'utf8'));   // the rule set being played now
+const FORMAT = args.format || RULES.id;
 const N = +(args.pairs || 100);
 let seed = +(args.seed || 1);
 const rng = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -27,7 +28,7 @@ const pickOne = a => a[Math.floor(rng() * a.length)];
 
 const dex = Dex.forFormat(FORMAT);
 const validator = TeamValidator.get(FORMAT);
-const POOL = JSON.parse(fs.readFileSync(args.sets || path.join(ROOT, 'data', 'sets_regmc.json'), 'utf8')).pokemon;
+const POOL = JSON.parse(fs.readFileSync(args.sets || path.join(ROOT, RULES.sets), 'utf8')).pokemon;
 const SPECIES = Object.keys(POOL);
 const num = s => dex.species.get(s).num;
 // items to fall back on when Item Clause blocks a set's own item

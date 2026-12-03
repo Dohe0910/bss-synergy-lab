@@ -6,8 +6,9 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const {Dex} = require(path.join(ROOT, 'ps', 'dist', 'sim'));
-const dex = Dex.forFormat(process.env.FORMAT || 'gen9championsbssregmc');
-const POOL = JSON.parse(fs.readFileSync(process.env.SETS || path.join(ROOT, 'data', 'sets_regmc.json'), 'utf8')).pokemon;
+const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ruleset.json'), 'utf8'));   // the rule set being played now
+const dex = Dex.forFormat(process.env.FORMAT || RULES.id);
+const POOL = JSON.parse(fs.readFileSync(process.env.SETS || path.join(ROOT, RULES.sets), 'utf8')).pokemon;
 
 const TYPES = dex.types.names().filter(t => t !== 'Stellar');
 const IMMUNE_ABILITY = {levitate: 'Ground', eartheater: 'Ground', flashfire: 'Fire', waterabsorb: 'Water',

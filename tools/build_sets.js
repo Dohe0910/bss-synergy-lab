@@ -6,7 +6,8 @@
 const fs = require('fs');
 const path = require('path');
 const {Dex} = require(path.join(__dirname, '..', 'ps', 'dist', 'sim'));
-const dex = Dex.forFormat('gen9championsbssregmc');
+const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'ruleset.json'), 'utf8'));   // the rule set being played now
+const dex = Dex.forFormat(RULES.id);
 const [oldFile, statsFile, smogonSetsFile, outDir] = process.argv.slice(2);
 const OLD = JSON.parse(fs.readFileSync(oldFile, 'utf8'));
 const STATS = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
@@ -87,7 +88,7 @@ for (const [species, info] of Object.entries(OLD.sets || OLD.pokemon)) {
   })};
 }
 fs.mkdirSync(outDir, {recursive: true});
-fs.writeFileSync(path.join(outDir, 'sets_regmc.json'), JSON.stringify({format: 'gen9championsbssregmc', statsMonth: process.env.STATS_MONTH || '', battles: STATS.battles, pokemon: out}, null, 1));
+fs.writeFileSync(path.join(outDir, path.basename(RULES.sets)), JSON.stringify({format: RULES.id, statsMonth: process.env.STATS_MONTH || '', battles: STATS.battles, pokemon: out}, null, 1));
 fs.writeFileSync(path.join(outDir, 'set_changes.csv'), rows.map(r => r.map(c => /[",]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n'));
 const opts = rows.slice(1);
 console.log('options', opts.length, '| new default from ladder', opts.filter(r => /Ladder/.test(r[6])).length,

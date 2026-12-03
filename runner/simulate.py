@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "replays"))
 from parse_replays import parse  # noqa: E402
 
 FP = os.path.join(ROOT, "foul-play")
+RULES = json.load(open(os.path.join(ROOT, "data", "ruleset.json")))   # the rule set being played now
 SI = os.path.join(ROOT, "selfimprove")                   # Bocaj's self-improvement loop: champion versions live here
 SI_PY = os.path.join(SI, "venv", "bin", "python")
 SI_BOT = os.path.join(SI, "runner", "bot.py")             # plays one side of each game for a given version
@@ -154,7 +155,7 @@ def play_chunk(a, batch_dir, pairs, c, attempt):
         out.append({"batch": a.batch, "chunk": c, "pair": p["pair"], "g": 2 * p["pair"] + g % 2, "room": d["roomid"],
                     "turns": d.get("turns"), "log": d["_path"], "winner": {a_seat: "A", b_seat: "B"}.get(win_seat),
                     "A": side(p["a"], a_seat), "B": side(p["b"], b_seat),
-                    "search_time_ms": a.search_time_ms, "model": a.version, "model_gen": a.model_gen,
+                    "search_time_ms": a.search_time_ms, "model": a.version, "model_gen": a.model_gen, "ruleset": a.format,
                     "search_iterations": a.iterations if a.version != "gen0" else None})
     return out
 
@@ -166,7 +167,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--focus", help="file with one species per line: every team gets one of them")
     ap.add_argument("--needs", help="json {species: team slots}: balanced top-up")
-    ap.add_argument("--format", default="gen9championsbssregmc")
+    ap.add_argument("--format", default=RULES["id"])
     ap.add_argument("--workers", type=int, default=2, help="battles played at the same time")
     ap.add_argument("--parallelism", type=int, default=1, help="Foul Play search processes per decision")
     ap.add_argument("--search-time-ms", type=int, default=500)
