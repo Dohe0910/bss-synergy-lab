@@ -105,3 +105,12 @@ It restarts every night and after a season switch, so it always plays the newest
 Bocaj AI is registered with Showdown staff as a bot (DaWoblefet, 2026-12-03). `server/live-mode.sh ladder` makes it also search the
 ladder; `server/live-mode.sh challenges` goes back to challenges only. Players must tick "Allow matching into bots on the ladder"
 to be matched with it.
+
+### What the live bot records
+
+Every live battle is written to `selfimprove/live-games/` on the server (never to GitHub): `<room>.log` holds the battle as Showdown
+sent it plus each choice the bot made, and `<room>.decisions.txt` holds the bot's own reasoning lines. **No names are stored:** the
+opponent's username is replaced with "Opponent" before anything is written, and chat, spectator joins and leaves, and html/raw
+lines are dropped. Only the bot's own name is kept. `python3 tools/live_report.py` turns the recordings into `REPORT.md` (wins,
+losses, and which opposing Pokémon show up most in lost games). `server/live_bot.py` wraps Foul Play's `run.py` to do this.
+The server's normal system journal (what `journalctl -u bss-live` shows) is Foul Play's own console output and is not filtered.

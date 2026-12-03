@@ -22,8 +22,9 @@ ls "$TEAMS"/team*.txt >/dev/null
 until curl -fsS -m 15 -o /dev/null https://play.pokemonshowdown.com/; do echo "$(date -Is) no connection to Showdown; waiting"; sleep 30; done
 echo "$(date -Is) Bocaj live: $LIVE_USER plays $FORMAT as $CHAMP ($LIVE_MODE)"
 cd "$V/code/foul-play"
-export PYTHONPATH="$V/site" FP_MCTS_ITERATIONS=20000
-exec "$ROOT/selfimprove/venv/bin/python" run.py --websocket-uri ps \
+export PYTHONPATH="$V/site" FP_MCTS_ITERATIONS=20000 LIVE_LOG_DIR="$ROOT/selfimprove/live-games" LIVE_USER
+# live_bot.py is run.py plus a recorder: every live battle is written to selfimprove/live-games (private, see tools/live_report.py)
+exec "$ROOT/selfimprove/venv/bin/python" "$ROOT/server/live_bot.py" --websocket-uri ps \
   --ps-username "$LIVE_USER" --ps-password "$LIVE_PASS" \
   --bot-mode "${LIVE_MODE:-accept_challenge}" --pokemon-format "$FORMAT" \
   --team-name "$TEAMS" --search-time-ms 100 --run-count 1000000 --log-level INFO \
