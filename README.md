@@ -132,3 +132,17 @@ opponent's username is replaced with "Opponent" before anything is written, and 
 lines are dropped. Only the bot's own name is kept. `python3 tools/live_report.py` turns the recordings into `REPORT.md` (wins,
 losses, and which opposing Pokémon show up most in lost games). `server/live_bot.py` wraps Foul Play's `run.py` to do this.
 The server's normal system journal (what `journalctl -u bss-live` shows) is Foul Play's own console output and is not filtered.
+
+## Games of the best players (ladder leaderboard)
+
+`replays/collect_leaderboard.py` reads the ladder's top list (`pokemonshowdown.com/ladder/<format>.json`), asks the replay site
+for each of the top 100 players' newest public replays in that format, and saves the games they really played. It runs inside the
+daily replay job (`server/collect_replays.sh`, 03:17) for our current rule set and, when different, the format the public server has
+open. Only games a player chose to upload as a public replay can be found; a top player who never uploads gives nothing.
+
+**Names are removed before anything is saved:** both players become "Player 1" and "Player 2", and chat, spectator joins and
+leaves, and html/raw lines are dropped (`replays/anonymise.py`). Each game is tagged `"source": "leaderboard"` and a
+`rank_bucket` (the best rank of the players in it: 10, 25, 50, 100 ...), never a name. Player names are used only to ask the replay
+site and are never written to disk or to the log. It stops with a clear message if the replay search ever stops filtering by player
+(the API changed), instead of saving other people's games. `server/status.sh` shows the totals; `LB_PAGES=3 server/collect_replays.sh`
+goes further back in each player's history once (a backfill).

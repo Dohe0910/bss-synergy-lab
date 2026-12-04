@@ -101,6 +101,7 @@ def parse(rep, brought_order=None):
              for s in ("p1", "p2")}
     return {
         "id": rep["id"], "format": rep.get("format"), "rating": rep.get("rating"), "uploadtime": rep.get("uploadtime"),
+        "source": rep.get("source"), "rank_bucket": rep.get("rank_bucket"),   # set by collect_leaderboard.py
         "winner": winner, "turns": turn, **sides,
         "revealed": {k: {"moves": sorted(v["moves"]), "item": v["item"], "ability": v["ability"]} for k, v in revealed.items()},
     }, decisions
