@@ -3,7 +3,8 @@ battle, and every message the bot sends back (its choices), plus Foul Play's own
 Per battle, in $LIVE_LOG_DIR: <room>.log (the battle) and <room>.decisions.txt (the bot's reasoning).
 Privacy: the opponent's username is replaced by "Opponent" before anything is written; chat messages, spectator joins and leaves,
 and html/raw lines are dropped. Only the bot's own name ($LIVE_USER) is kept. Nothing leaves this server.
-It also answers private messages with the text in server/live-greeting.txt (server/live_greet.py).
+It also answers private messages, and tells people who challenge it while it is in a battle that it is busy and, when it is free
+again, that it is back (the texts in server/live-greeting.txt, live-busy.txt and live-back.txt; server/live_greet.py).
 Usage (from foul-play's folder): python live_bot.py <the usual run.py arguments>"""
 import logging
 import os
@@ -23,7 +24,13 @@ os.makedirs(LOG_DIR, exist_ok=True)
 
 DROP = {"c", "c:", "chat", "j", "l", "n", "raw", "html", "uhtml", "uhtmlchange", "chatmsg", "chatmsg-raw", "join", "leave"}
 HAS_NAMES = {"player", "title", "win", "tie", "inactive", "inactiveoff", "-message", "rated", "message"}
-GREETER = Greeter(BOT)
+def _mode():
+    a = sys.argv
+    return a[a.index("--bot-mode") + 1] if "--bot-mode" in a and a.index("--bot-mode") + 1 < len(a) else "accept_challenge"
+
+
+# "busy" only means something when the bot waits for challenges (it searches the ladder instead in the other mode)
+GREETER = Greeter(BOT, track_busy=_mode() == "accept_challenge")
 CURRENT = {"room": None, "done": False}
 OPPONENTS = {}   # battle room -> the opponent names seen there
 
@@ -97,23 +104,37 @@ async def receive_message(self):
         _write(room + ".log", clean(room, msg))
         if re.search(r"^\|(win|tie)\|", msg, re.MULTILINE):
             CURRENT["done"] = True
-    elif "|pm|" in msg:
-        await greet(self, msg)
+    elif "|pm|" in msg or "|queryresponse|userdetails|" in msg:
+        await talk(self, lambda: GREETER.replies(msg))
     return msg
 
 
-async def greet(self, msg):
-    """Private messages to the bot get one friendly reply (live_greet.py). Never stops a game; names are not printed."""
+async def talk(self, commands):
+    """Sends what live_greet.py decides (private messages, turning a challenge down, online checks). Never stops a game; names
+    are never printed. Sent directly on the websocket: Foul Play's own bookkeeping is untouched."""
     try:
         before = GREETER.refused
-        for user, text in GREETER.replies(msg):
-            await self.websocket.send("|/pm %s, %s" % (user, text))   # sent directly: Foul Play's own bookkeeping is untouched
-            print("%s answered a private message with the greeting" % time.strftime("%H:%M:%S"), flush=True)
+        for command in commands():
+            await self.websocket.send("|" + command)
+        for line in GREETER.take_log():
+            print("%s %s" % (time.strftime("%H:%M:%S"), line), flush=True)
         if GREETER.refused > before:
             print("%s Showdown refused a private-message reply (an internet-provider or chat restriction on this connection?)"
                   % time.strftime("%H:%M:%S"), flush=True)
     except Exception as e:  # noqa: BLE001
-        print("greeting skipped: %s" % type(e).__name__, flush=True)
+        print("private-message handling skipped: %s" % type(e).__name__, flush=True)
+
+
+_orig_accept = PSWebsocketClient.accept_challenge
+
+
+async def accept_challenge(self, battle_format, room_name):
+    """Foul Play's wait for a challenge: the bot is free from here until it accepts one."""
+    await talk(self, GREETER.ready)
+    try:
+        return await _orig_accept(self, battle_format, room_name)
+    finally:
+        GREETER.busy_now()
 
 
 async def send_message(self, room, message_list):
@@ -124,5 +145,6 @@ async def send_message(self, room, message_list):
 
 PSWebsocketClient.receive_message = receive_message
 PSWebsocketClient.send_message = send_message
+PSWebsocketClient.accept_challenge = accept_challenge
 sys.argv[0] = "run.py"
 runpy.run_path("run.py", run_name="__main__")

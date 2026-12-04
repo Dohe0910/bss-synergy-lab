@@ -14,4 +14,4 @@ case "${1:-}" in
 esac
 sudo -n systemctl restart bss-live 2>/dev/null || sudo systemctl restart bss-live
 echo "Live format is now: ${1}"
-echo "Reminder: the greeting Bocaj sends to private messages names a format. Check that server/live-greeting.txt still says the right one."
+echo "Reminder: the texts Bocaj sends in private messages name a format. Check that server/live-greeting.txt and server/live-back.txt still say the right one."

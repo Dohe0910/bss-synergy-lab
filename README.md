@@ -126,13 +126,21 @@ to be matched with it.
 
 ### What Bocaj says in private messages
 
-When a player sends the bot a private message, it answers once with the text in `server/live-greeting.txt` (one single message; an
-empty file switches it off). The file is read again for every reply, so after a `git pull` the new text is used at once, with no
-restart. It never answers commands (challenges, invites, server notices), answers each player at most once an hour, and never sends
-more than 30 greetings in an hour (`server/live_greet.py`). The text names the format to challenge, so check it whenever
-`server/live-format.sh` changes the format. Names of players who write to the bot are held in memory only for the once-an-hour rule;
-they are never printed or written to disk. If Showdown refuses a reply (for example its internet-provider chat restriction), the
-service log (`journalctl -u bss-live`) says so without any name.
+Three texts, each in its own file in `server/` (one single message each; an empty file switches that message off; the files are read
+again for every message, so after a `git pull` new words are used at once, with no restart):
+
+| File | When | What happens |
+|---|---|---|
+| `live-greeting.txt` | a player sends the bot a private message while it is free | the bot answers with this text |
+| `live-busy.txt` | a player challenges it, or writes to it, while it is in a battle | the challenge is turned down (`/reject`, so nothing stays hanging) and the player gets this text, once per battle |
+| `live-back.txt` | the battle is over and the bot waits for challenges again | everybody who was told "busy" and is still online (checked with `/cmd userdetails`) gets this text |
+
+The bot never writes first: it only answers a message or challenge sent to it. It never answers other commands (invites, server
+notices), greets each player at most once an hour (the "I'm back" counts as the greeting), and sends at most 30 of these messages in
+an hour (`server/live_greet.py`). In `ladder` mode the bot is never "busy" (it does not wait for challenges). The texts name the
+format to challenge, so check them whenever `server/live-format.sh` changes the format. Player names are held in memory only, for the
+rules above; they are never printed or written to disk. If Showdown refuses a message (for example its internet-provider chat
+restriction), `journalctl -u bss-live` says so without any name.
 
 ### What the live bot records
 
