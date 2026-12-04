@@ -22,5 +22,6 @@ echo "== Rules: $(python3 -c "import json;print(json.load(open('data/ruleset.jso
 echo "== Public Showdown: $(server/publicwatch.sh --show 2>/dev/null)"
 echo "== Champions digest: $(python3 tools/champions_digest.py --show 2>/dev/null)"
 echo "== Leaderboard games: $(python3 replays/collect_leaderboard.py --show 2>/dev/null)"
+echo "== Offline mode: $(server/offline.sh 2>/dev/null | head -1)"
 echo "== Last internet outage: $(tail -1 server/outages.log 2>/dev/null | cut -c1-140 || true)"
 echo "== Disk: $(df -h . | awk 'NR==2{print $4" free"}')"

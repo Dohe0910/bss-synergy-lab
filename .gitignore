@@ -31,3 +31,4 @@ runs/publicwatch.*
 runs/champions/
 runs/champions.out
 runs/leaderboard/
+runs/offline.state

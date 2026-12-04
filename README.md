@@ -164,3 +164,16 @@ leaves, and html/raw lines are dropped (`replays/anonymise.py`). Each game is ta
 site and are never written to disk or to the log. It stops with a clear message if the replay search ever stops filtering by player
 (the API changed), instead of saving other people's games. `server/status.sh` shows the totals; `LB_PAGES=3 server/collect_replays.sh`
 goes further back in each player's history once (a backfill).
+
+## When the server has no internet for a while
+
+`server/offline.sh on 2026-12-07` stops everything that needs the internet, so nothing fails, retries or piles up: Bocaj on the real
+Showdown (`bss-live`) and its nightly restart, the self-improvement loop (`bss-improve`, which needs the free AI services), page
+publishing, the rule watcher, the public Showdown watchdog, the Champions digest and the replay collector. They are stopped **and**
+disabled, so a power cut does not start them again. The local Showdown and the self-play battles keep running (they are all local),
+and so does `bss-netwatch`, which brings the connection back when it returns. Everything comes back **by itself** on the given date
+at 06:00 UTC (a real systemd timer that survives a reboot); `server/offline.sh off` does it at once, and `server/offline.sh` shows
+the state (`server/status.sh` too). What was running is remembered in `runs/offline.state`, so only that is switched back on. It refuses
+to start while the rule watcher or the publisher is in the middle of a job. Run it **before** the connection goes away: there is no way
+in once the server is offline.
+
