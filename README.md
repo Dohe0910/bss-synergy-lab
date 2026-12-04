@@ -124,6 +124,16 @@ Bocaj AI is registered with Showdown staff as a bot (DaWoblefet, 2026-12-03). `s
 ladder; `server/live-mode.sh challenges` goes back to challenges only. Players must tick "Allow matching into bots on the ladder"
 to be matched with it.
 
+### What Bocaj says in private messages
+
+When a player sends the bot a private message, it answers once with the text in `server/live-greeting.txt` (one single message; an
+empty file switches it off). The file is read again for every reply, so after a `git pull` the new text is used at once, with no
+restart. It never answers commands (challenges, invites, server notices), answers each player at most once an hour, and never sends
+more than 30 greetings in an hour (`server/live_greet.py`). The text names the format to challenge, so check it whenever
+`server/live-format.sh` changes the format. Names of players who write to the bot are held in memory only for the once-an-hour rule;
+they are never printed or written to disk. If Showdown refuses a reply (for example its internet-provider chat restriction), the
+service log (`journalctl -u bss-live`) says so without any name.
+
 ### What the live bot records
 
 Every live battle is written to `selfimprove/live-games/` on the server (never to GitHub): `<room>.log` holds the battle as Showdown
