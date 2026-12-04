@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Watchdog for the PUBLIC Pokémon Showdown server (installed by server/install-publicwatch.sh, runs every 30 minutes).
+# Watchdog for the PUBLIC Pokémon Showdown server (installed by server/install-publicwatch.sh, runs once a day at 17:00 UTC = 19:00 in South Africa).
 # It asks the server which Champions BSS regulation players can search for right now (tools/public_formats.py, no login),
 # writes the answer down, and sends a phone alert (free ntfy app) the moment the answer changes, for example when the server
 # starts offering a new regulation. It changes nothing else. The nightly switch (server/rulewatch.sh, 03:00 in South
@@ -36,7 +36,7 @@ fi
 mkdir -p runs
 PY=foul-play/venv/bin/python; [ -x "$PY" ] || PY=python3
 if ! out=$("$PY" tools/public_formats.py ${PUBFMT_FILE:+--file "$PUBFMT_FILE"} 2>runs/publicwatch.err); then
-  if [ ! -f runs/publicwatch.failing ]; then   # say it once per streak, not every 30 minutes
+  if [ ! -f runs/publicwatch.failing ]; then   # say it once per streak, not every day
     log "could not read the public Showdown server: $(tail -1 runs/publicwatch.err)"
     touch runs/publicwatch.failing
   fi
@@ -57,7 +57,7 @@ else
   if [ -z "$pk" ]; then
     notify "Watchdog started. The public Showdown server $(describe "$kind" "$id" "$short") right now. We play $CUR."
   elif [ "$kind" = OK ] && [ "$id" != "$CUR" ]; then
-    notify "The public Showdown server now offers $short ($id). We play $CUR. The nightly switch at 03:00 moves us over."
+    notify "The public Showdown server now offers $short ($id). We play $CUR. The nightly switch at 03:00 tonight moves us over."
   elif [ "$kind" = OK ]; then
     notify "The public Showdown server offers our rules, $short ($id)."
   else

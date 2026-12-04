@@ -44,9 +44,18 @@ an alert instead. `DRY=1 server/rulewatch.sh` only checks. To see what the publi
 `foul-play/venv/bin/python tools/public_formats.py --list`.
 
 **Public-server watchdog.** `server/install-publicwatch.sh` installs `server/publicwatch.sh`, which asks the public Showdown
-server every 30 minutes which Champions BSS regulation it offers, keeps the last answer in `runs/publicwatch.state` (shown by
+server once a day (17:00 UTC) which Champions BSS regulation it offers, keeps the last answer in `runs/publicwatch.state` (shown by
 `server/status.sh` under "Public Showdown"), and sends a phone alert when the answer changes (a new regulation appears, or
 the server stops offering one). It changes nothing else; the nightly switch above uses the same check.
+
+**Daily Champions digest (free AI).** `server/install-champions-digest.sh` installs `tools/champions_digest.py`, which runs every
+day at 08:10 UTC. It reads public pages about the current and the next regulation (`data/champions_sources.json`), and a free AI
+(a DeepSeek, Gemini or Groq key in `~/.bss-keys`, added with `selfimprove/setkeys.sh`; the first that answers is used, DeepSeek
+first because its balance is separate from the Gemini/Groq quotas Bocaj's loop uses) turns each page that changed into facts:
+dates, new Pokémon, Megas, items, balance changes. Every name the AI reports must literally appear on the page or it is dropped.
+It also lists Showdown's recent changes to the Champions engine (from `ps/`) and which new Pokémon have no sets in our pool.
+Everything lands in `runs/champions/latest.md` (a dated `digest-<date>.md` when there is news) and a phone alert is sent only when
+something is new. It only reports: it never changes the rule set, the sets or the battle queue.
 
 Forms that play the same are shown as one Pokémon (`data/form_groups.json`, e.g. Squawkabilly Green/Blue and Yellow/White).
 

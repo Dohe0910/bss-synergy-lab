@@ -28,3 +28,5 @@ selfimprove/live-teams/
 server/outages.log
 selfimprove/live-games/
 runs/publicwatch.*
+runs/champions/
+runs/champions.out

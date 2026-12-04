@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the public-Showdown watchdog (server/publicwatch.sh): it checks every 30 minutes which Champions BSS regulation the
+# Installs the public-Showdown watchdog (server/publicwatch.sh): it checks once a day (17:00 UTC = 19:00 in South Africa, hours before the 03:00 switch) which Champions BSS regulation the
 # public Pokémon Showdown server offers, and sends a phone alert (the ntfy topic from install-rulewatch.sh) when that changes.
 # Safe to run again. Needs no password-less sudo rules; it only reads the public server's format list.
 set -e
@@ -19,11 +19,10 @@ ExecStart=/bin/sh -c '$ROOT/server/publicwatch.sh >> $ROOT/runs/publicwatch.out 
 UNIT
 sudo tee /etc/systemd/system/bss-publicwatch.timer >/dev/null <<UNIT
 [Unit]
-Description=BSS Synergy Lab public Showdown check every 30 minutes
+Description=BSS Synergy Lab public Showdown check once a day
 
 [Timer]
-OnCalendar=*:0/30
-RandomizedDelaySec=120
+OnCalendar=*-*-* 17:00:00 UTC
 Persistent=true
 
 [Install]
@@ -31,6 +30,7 @@ WantedBy=timers.target
 UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable --now bss-publicwatch.timer
+sudo systemctl restart bss-publicwatch.timer   # picks up a changed schedule if it was installed before
 echo "First check (takes a few seconds)..."
 sudo systemctl start bss-publicwatch.service
 echo

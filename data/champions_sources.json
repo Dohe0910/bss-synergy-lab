@@ -1,0 +1,7 @@
+{
+ "_help": "Pages the daily Champions digest reads (tools/champions_digest.py). A url with {series} and {letter} is filled in for the current regulation and the next one, e.g. regulation M-D gives .../regulation-set-m-d and .../regulation-set-m-e (a page for the next regulation appearing is an early warning). Add any other public page as {\"name\": \"x\", \"url\": \"https://...\"}.",
+ "pages": [
+  {"name": "pokebase", "url": "https://pokebase.app/pokemon-champions/p/regulation-set-{series}-{letter}"},
+  {"name": "metavgc", "url": "https://metavgc.com/regulations/regulation{series}-{letter}"}
+ ]
+}
