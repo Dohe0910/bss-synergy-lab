@@ -76,7 +76,7 @@ restore() {
   git checkout -q -- data/ruleset.json server/queue.txt server/setup.sh 2>/dev/null
   [ -f "data/sets_${NEW_ID#gen9championsbss}.json" ] && ! git ls-files --error-unmatch "data/sets_${NEW_ID#gen9championsbss}.json" >/dev/null 2>&1 && rm -f "data/sets_${NEW_ID#gen9championsbss}.json"
   if [ "$(git -C ps rev-parse HEAD)" != "$OLD_PS" ]; then
-    git -C ps checkout -q "$OLD_PS" && (cd ps && npm install --no-audit --no-fund --loglevel=error && node build) >/dev/null 2>&1
+    git -C ps checkout -q -f "$OLD_PS" && (cd ps && npm install --no-audit --no-fund --loglevel=error && node build) >/dev/null 2>&1
     sudo -n systemctl restart bss-showdown
   fi
   rm -rf runs/trules "selfimprove/shared_data/pkmn_sets_cache/$NEW_ID" "selfimprove/shared_data/smogon_stats_cache/$NEW_ID-0.json"
@@ -87,12 +87,13 @@ restore() {
 STEP="pausing the battle queue"
 sudo -n systemctl stop bss-battles || restore
 STEP="updating Showdown"
-git -C ps checkout -q origin/master && (cd ps && npm install --no-audit --no-fund --loglevel=error && node build) >/dev/null 2>&1 || restore
+git -C ps checkout -q -f origin/master && (cd ps && npm install --no-audit --no-fund --loglevel=error && node build) >/dev/null 2>&1 || restore
 node -e "const {Dex}=require('./ps/dist/sim'); process.exit(Dex.formats.get('$NEW_ID').exists?0:1)" || { STEP="Showdown does not know $NEW_ID"; restore; }
 STEP="restarting Showdown"
 sudo -n systemctl restart bss-showdown || restore
 sleep 20
 STEP="the trial battles under $NEW_ID"
+tools/seed_stats_cache.sh "$CUR_ID" "$NEW_ID" || restore   # Foul Play cannot download statistics for a format Smogon has none for yet
 rm -rf runs/trules
 foul-play/venv/bin/python -u runner/simulate.py --batch trules --pairs 2 --seed 1 --format "$NEW_ID" \
   --version champion --workers 1 --chunk 2 --chunk-timeout 1800 || restore
@@ -104,7 +105,7 @@ tools/new_ruleset.sh "$NEW_ID" "$NEW_SHORT" || restore
 tools/update_sets.sh || log "set refresh failed (Smogon statistics not reachable?); starting from the previous sets"
 sed -i -E "s/^PS_COMMIT=[0-9a-f]+/PS_COMMIT=$(git -C ps rev-parse HEAD)/" server/setup.sh
 STEP="committing and pushing"
-git add data/ruleset.json data/sets_*.json data/set_changes_*.csv server/queue.txt server/setup.sh selfimprove/shared_data 2>/dev/null
+git add -A data server/queue.txt server/setup.sh selfimprove/shared_data   # whole folders: a pattern that matches nothing would add nothing
 git commit -qm "New rule set $NEW_SHORT ($NEW_ID), switched by server/rulewatch.sh" || restore
 git pull -q --rebase --autostash -X theirs && git push -q || log "push failed; the switch is done here and will be pushed by the next page rebuild"
 sudo -n systemctl start bss-battles

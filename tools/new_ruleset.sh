@@ -34,15 +34,8 @@ import json, os
 json.dump({"id": os.environ["ID"], "name": os.environ["NAME"], "short": os.environ["SHORT"], "sets": os.environ["SETS"]},
           open("data/ruleset.json", "w"), indent=1, ensure_ascii=False)
 PY
-# Foul Play looks up its opponent statistics under the format's name and cannot download them for a brand new format
-# (Smogon has none yet), so the new format starts from a copy of the old one's statistics and set data
-SD=selfimprove/shared_data
-if [ -f "$SD/smogon_stats_cache/$CUR-0.json" ] && [ ! -f "$SD/smogon_stats_cache/$ID-0.json" ]; then
-  cp "$SD/smogon_stats_cache/$CUR-0.json" "$SD/smogon_stats_cache/$ID-0.json"
-fi
-if [ -d "$SD/pkmn_sets_cache/$CUR" ] && [ ! -d "$SD/pkmn_sets_cache/$ID" ]; then
-  cp -r "$SD/pkmn_sets_cache/$CUR" "$SD/pkmn_sets_cache/$ID"
-fi
+# Foul Play cannot download opponent statistics for a brand new format, so start from a copy of the old format's
+tools/seed_stats_cache.sh "$CUR" "$ID"
 # the bot that plays the new rules is the champion at this moment, written down by name so that both batches use the SAME
 # bot even if the self-improvement loop crowns a new champion in between (change the name by hand to switch bots)
 CHAMP=$(python3 -c "import json;print(json.load(open('selfimprove/runs/evolve/state.json'))['champion'])" 2>/dev/null || echo champion)
