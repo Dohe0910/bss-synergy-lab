@@ -19,6 +19,18 @@ def species_of(details):
     return details.split(",")[0].strip()
 
 
+def hp_fraction(token):
+    """Share of full HP in a log's HP text. Understood: '37/100', '4/48y', '100g' (a percent with a colour letter: g, y or r),
+    '0 fnt' and '37/100 par'. Raises ValueError for anything else, so a strange log is reported and skipped, not guessed."""
+    if "fnt" in str(token):
+        return 0.0
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)(?:/(\d+(?:\.\d+)?))?[a-z]?", str(token).strip().split(" ")[0])
+    if not m:
+        raise ValueError("unreadable HP '%s'" % token)
+    full = float(m.group(2) or 100)
+    return float(m.group(1)) / full if full else 0.0
+
+
 def parse(rep, brought_order=None):
     """brought_order: {side: [species, ...]} when the team choice is known (Showdown's own logs)."""
     log = rep["log"].split("\n")
@@ -88,16 +100,10 @@ def parse(rep, brought_order=None):
         for side, lst in brought_order.items():
             brought[side] = list(lst)
     def left(side):  # share of the side's total HP still standing at the end, over the Pokémon it brought
-        tot = 0.0
-        for sp in brought[side]:
-            h = str(hp.get((side, sp), "100/100")).split(" ")[0]
-            if "fnt" in str(hp.get((side, sp), "")) or h == "0":
-                continue
-            a, _, b = h.partition("/")
-            tot += float(a) / float(b or 100)
+        tot = sum(hp_fraction(hp.get((side, sp), "100/100")) for sp in brought[side])
         return round(tot / 3, 4)
     sides = {s: {"player": names.get(s), "six": six[s], "brought": brought[s], "mega": mega.get(s),
-                 "hpLeft": left(s), "alive": sum(1 for sp in brought[s] if "fnt" not in str(hp.get((s, sp), "")) and str(hp.get((s, sp), "1")).split("/")[0] != "0")}
+                 "hpLeft": left(s), "alive": sum(1 for sp in brought[s] if hp_fraction(hp.get((s, sp), "100/100")) > 0)}
              for s in ("p1", "p2")}
     return {
         "id": rep["id"], "format": rep.get("format"), "rating": rep.get("rating"), "uploadtime": rep.get("uploadtime"),
