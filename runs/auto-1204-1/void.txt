@@ -1,0 +1,1 @@
+{"g": 1, "bot": "1204-1c43r473261y", "reason": "AttributeError: 'NoneType' object has no attribute 'can_z'"}

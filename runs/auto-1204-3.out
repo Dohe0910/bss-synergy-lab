@@ -1,0 +1,49 @@
+rejected Dragalge [Dragalgite] Regenerator Tank: Dragalge has 67 total Stat Points, which is more than this format's limit of 66.
+500 pairs; 1 sets rejected by the validator; 261 playable species
+[auto-1204-3] 500 pairs in 50 chunks; 0 done, 50 to play
+  chunk 1: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+  chunk 1: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 0 failed three times; skipping it
+  chunk 1: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 1 failed three times; skipping it
+  chunk 2: expected 20 battles, found 0; will retry
+  chunk 3: expected 20 battles, found 0; will retry
+  chunk 2: expected 20 battles, found 0; will retry
+  chunk 3: expected 20 battles, found 0; will retry
+  chunk 2: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 2 failed three times; skipping it
+  chunk 3: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 3 failed three times; skipping it
+  chunk 4: expected 20 battles, found 0; will retry
+  chunk 5: expected 20 battles, found 0; will retry
+  chunk 4: expected 20 battles, found 0; will retry
+  chunk 5: expected 20 battles, found 0; will retry
+  chunk 4: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 4 failed three times; skipping it
+  chunk 5: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 5 failed three times; skipping it
+  chunk 6: expected 20 battles, found 0; will retry
+  chunk 7: expected 20 battles, found 0; will retry
+  chunk 6: expected 20 battles, found 0; will retry
+  chunk 7: expected 20 battles, found 0; will retry
+  chunk 6: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 6 failed three times; skipping it
+  chunk 7: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 7 failed three times; skipping it
+  chunk 8: expected 20 battles, found 0; will retry
+  chunk 9: expected 20 battles, found 0; will retry
+  chunk 8: expected 20 battles, found 0; will retry
+  chunk 9: expected 20 battles, found 0; will retry
+  chunk 8: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 8 failed three times; skipping it
+  chunk 9: expected 20 battles, found 0; will retry
+[auto-1204-3] chunk 9 failed three times; skipping it
+[auto-1204-3] chunk 11 done (1/50 this run, 3 min)
+[auto-1204-3] chunk 10 done (2/50 this run, 3 min)
+[auto-1204-3] chunk 13 done (3/50 this run, 5 min)
+[auto-1204-3] chunk 12 done (4/50 this run, 5 min)
+[auto-1204-3] chunk 14 done (5/50 this run, 7 min)
+[auto-1204-3] chunk 15 done (6/50 this run, 7 min)

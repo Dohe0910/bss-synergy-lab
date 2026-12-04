@@ -28,3 +28,23 @@ site/index.html: 1.01 MB, 8600 battles, 261 Pokémon, 25628 matchups, 60 logs
   Everything together                20.0 ± 1.7
   Team fit on top of raw stats         4.8 ± 0.9
 site/index.html: 1.20 MB, 13000 battles, 261 Pokémon, 39513 matchups, 60 logs
+13800 battles collected under gen9championsbssregmc (cand41: 800, gen0: 9000, cand31: 4000); 0 without a winner left out
+13800 battles, 260 Pokémon. Cross-validated gain over a coin flip (thousandths of log-loss):
+  Seat only (who is player 1)         0.0 ± 0.1
+  Pokémon strength                   18.0 ± 1.8
+  Raw stats (base stats, bulk)        8.4 ± 1.1
+  Team fit (composition)              7.3 ± 1.1
+  Raw stats + team fit               13.8 ± 1.4
+  Everything together                22.0 ± 1.7
+  Team fit on top of raw stats         5.4 ± 0.9
+site/index.html: 1.22 MB, 13800 battles, 260 Pokémon, 41327 matchups, 60 logs
+14600 battles collected under gen9championsbssregmc (cand41: 800, cand61: 800, gen0: 9000, cand31: 4000); 0 without a winner left out
+14600 battles, 260 Pokémon. Cross-validated gain over a coin flip (thousandths of log-loss):
+  Seat only (who is player 1)         0.1 ± 0.1
+  Pokémon strength                   18.1 ± 1.8
+  Raw stats (base stats, bulk)        8.3 ± 1.1
+  Team fit (composition)              7.9 ± 1.0
+  Raw stats + team fit               14.4 ± 1.4
+  Everything together                22.4 ± 1.7
+  Team fit on top of raw stats         6.1 ± 0.9
+site/index.html: 1.26 MB, 14600 battles, 260 Pokémon, 43030 matchups, 60 logs

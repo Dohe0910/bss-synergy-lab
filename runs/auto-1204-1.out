@@ -1,0 +1,84 @@
+rejected Dragalge [Dragalgite] Regenerator Tank: Dragalge has 67 total Stat Points, which is more than this format's limit of 66.
+500 pairs; 1 sets rejected by the validator; 261 playable species
+[auto-1204-1] 500 pairs in 50 chunks; 0 done, 50 to play
+  chunk 1: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+  chunk 1: expected 20 battles, found 0; will retry
+  chunk 0: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 0 failed three times; skipping it
+  chunk 1: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 1 failed three times; skipping it
+  chunk 2: expected 20 battles, found 0; will retry
+  chunk 3: expected 20 battles, found 0; will retry
+  chunk 2: expected 20 battles, found 0; will retry
+  chunk 3: expected 20 battles, found 0; will retry
+  chunk 2: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 2 failed three times; skipping it
+  chunk 3: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 3 failed three times; skipping it
+  chunk 4: expected 20 battles, found 0; will retry
+  chunk 5: expected 20 battles, found 0; will retry
+  chunk 4: expected 20 battles, found 0; will retry
+  chunk 5: expected 20 battles, found 0; will retry
+  chunk 4: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 4 failed three times; skipping it
+  chunk 5: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 5 failed three times; skipping it
+  chunk 6: expected 20 battles, found 0; will retry
+  chunk 7: expected 20 battles, found 0; will retry
+  chunk 6: expected 20 battles, found 0; will retry
+  chunk 7: expected 20 battles, found 0; will retry
+  chunk 7: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 7 failed three times; skipping it
+  chunk 6: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 6 failed three times; skipping it
+  chunk 8: expected 20 battles, found 0; will retry
+  chunk 9: expected 20 battles, found 0; will retry
+  chunk 8: expected 20 battles, found 0; will retry
+  chunk 9: expected 20 battles, found 0; will retry
+  chunk 8: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 8 failed three times; skipping it
+  chunk 9: expected 20 battles, found 0; will retry
+[auto-1204-1] chunk 9 failed three times; skipping it
+[auto-1204-1] chunk 11 done (1/50 this run, 3 min)
+[auto-1204-1] chunk 10 done (2/50 this run, 3 min)
+[auto-1204-1] chunk 13 done (3/50 this run, 4 min)
+[auto-1204-1] chunk 12 done (4/50 this run, 4 min)
+[auto-1204-1] chunk 14 done (5/50 this run, 5 min)
+[auto-1204-1] chunk 15 done (6/50 this run, 5 min)
+[auto-1204-1] chunk 17 done (7/50 this run, 6 min)
+[auto-1204-1] chunk 16 done (8/50 this run, 7 min)
+[auto-1204-1] chunk 18 done (9/50 this run, 7 min)
+[auto-1204-1] chunk 19 done (10/50 this run, 8 min)
+[auto-1204-1] chunk 20 done (11/50 this run, 9 min)
+[auto-1204-1] chunk 21 done (12/50 this run, 9 min)
+[auto-1204-1] chunk 22 done (13/50 this run, 10 min)
+[auto-1204-1] chunk 23 done (14/50 this run, 10 min)
+[auto-1204-1] chunk 24 done (15/50 this run, 11 min)
+[auto-1204-1] chunk 25 done (16/50 this run, 12 min)
+[auto-1204-1] chunk 26 done (17/50 this run, 12 min)
+[auto-1204-1] chunk 27 done (18/50 this run, 13 min)
+[auto-1204-1] chunk 28 done (19/50 this run, 13 min)
+[auto-1204-1] chunk 29 done (20/50 this run, 14 min)
+[auto-1204-1] chunk 30 done (21/50 this run, 14 min)
+[auto-1204-1] chunk 31 done (22/50 this run, 15 min)
+[auto-1204-1] chunk 32 done (23/50 this run, 16 min)
+[auto-1204-1] chunk 33 done (24/50 this run, 16 min)
+[auto-1204-1] chunk 34 done (25/50 this run, 17 min)
+[auto-1204-1] chunk 35 done (26/50 this run, 18 min)
+[auto-1204-1] chunk 36 done (27/50 this run, 18 min)
+[auto-1204-1] chunk 37 done (28/50 this run, 19 min)
+[auto-1204-1] chunk 38 done (29/50 this run, 19 min)
+[auto-1204-1] chunk 39 done (30/50 this run, 20 min)
+[auto-1204-1] chunk 40 done (31/50 this run, 20 min)
+[auto-1204-1] chunk 41 done (32/50 this run, 21 min)
+[auto-1204-1] chunk 42 done (33/50 this run, 21 min)
+[auto-1204-1] chunk 43 done (34/50 this run, 22 min)
+[auto-1204-1] chunk 44 done (35/50 this run, 22 min)
+[auto-1204-1] chunk 45 done (36/50 this run, 23 min)
+[auto-1204-1] chunk 46 done (37/50 this run, 24 min)
+[auto-1204-1] chunk 47 done (38/50 this run, 24 min)
+[auto-1204-1] chunk 48 done (39/50 this run, 25 min)
+[auto-1204-1] chunk 49 done (40/50 this run, 25 min)
+{"batch": "auto-1204-1", "battles": 800, "minutes": 25.4}
