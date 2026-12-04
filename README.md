@@ -43,6 +43,11 @@ commands below, pushes, and sends a phone alert through the free ntfy app. If an
 an alert instead. `DRY=1 server/rulewatch.sh` only checks. To see what the public server offers right now:
 `foul-play/venv/bin/python tools/public_formats.py --list`.
 
+**Public-server watchdog.** `server/install-publicwatch.sh` installs `server/publicwatch.sh`, which asks the public Showdown
+server every 30 minutes which Champions BSS regulation it offers, keeps the last answer in `runs/publicwatch.state` (shown by
+`server/status.sh` under "Public Showdown"), and sends a phone alert when the answer changes (a new regulation appears, or
+the server stops offering one). It changes nothing else; the nightly switch above uses the same check.
+
 Forms that play the same are shown as one Pokémon (`data/form_groups.json`, e.g. Squawkabilly Green/Blue and Yellow/White).
 
 ### Hosting (Cloudflare Pages, free)

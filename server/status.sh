@@ -19,5 +19,6 @@ echo "== Last messages"
 tail -n 3 runs/*.out 2>/dev/null | tail -n 8
 echo "== Replays collected: $(ls replays/raw 2>/dev/null | wc -l)"
 echo "== Rules: $(python3 -c "import json;print(json.load(open('data/ruleset.json'))['short'])")  (watcher: $(tail -1 runs/rulewatch.out 2>/dev/null | cut -c27- || echo not installed))"
+echo "== Public Showdown: $(server/publicwatch.sh --show 2>/dev/null)"
 echo "== Last internet outage: $(tail -1 server/outages.log 2>/dev/null | cut -c1-140 || true)"
 echo "== Disk: $(df -h . | awk 'NR==2{print $4" free"}')"

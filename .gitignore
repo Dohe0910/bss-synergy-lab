@@ -27,3 +27,4 @@ server/live.env
 selfimprove/live-teams/
 server/outages.log
 selfimprove/live-games/
+runs/publicwatch.*
